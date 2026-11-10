@@ -1,18 +1,20 @@
-from usuario import Usuario
+"""Demo manual do fluxo: evento -> venda -> Pix -> aprovação -> ingressos.
+
+Como rodar: `python main.py` dentro de projsistemasbackend/.
+TODO: transformar este roteiro em testes (pytest) e aposentar o main demo.
+"""
+
 from __future__ import annotations
 
-import hashlib
-import re
-import uuid
 from datetime import datetime
-from itertools import count
 
-# no futuro isso vem do banco de dados
-_ids = count(1)
+from adm import Administrador
+from comprador import Comprador
+from comprovante import Comprovante
+from vendedor import Vendedor
 
 
-
-if __name__ == "__main__":
+def main() -> None:
     vendedor = Vendedor("Lucas Andrade", "lucas@ticket.com", "111.111.111-11",
                         "senha123", codigo_vendedor="V101", comissao=0.10)
     admin = Administrador("Ana", "ana@ticket.com", "222.222.222-22", "admin")
@@ -42,3 +44,7 @@ if __name__ == "__main__":
     outra = maria.comprar_ingressos(vendedor, pista, 1)
     print("Pix reutilizado aceito?",
           outra.anexar_comprovante(Comprovante("PIX123", 80.0, datetime.now())))
+
+
+if __name__ == "__main__":
+    main()
