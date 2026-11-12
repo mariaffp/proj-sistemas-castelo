@@ -130,24 +130,6 @@ body {
     line-height: 1.5;
 }
 
-.conteudo {
-    flex: 1;
-    margin-left: 20px;
-    min-width: 0;
-}
-
-.conteudo section {
-    background-color: #ffffff;
-    border-radius: 10px;
-    padding: 20px;
-    margin-bottom: 20px;
-}
-
-.conteudo h2 {
-    margin-top: 0;
-    color: #8b0020;
-}
-
 .rodape {
     text-align: center;
     padding: 10px;

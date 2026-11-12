@@ -91,6 +91,8 @@ _Convenção: este daily é atualizado a cada conversa/prompt._
 - **11/11/2026 — Testes**: roteiro de testes entregue (venv, unittest, `main.py`, servidor, fluxo API via PowerShell, conferência no Supabase).
 - **11/11/2026 — README raiz**: criado este arquivo com contexto, não-fazer e daily.
 - **11/11/2026 — Testes da aluna**: `main.py` OK; Flask servindo a página (200 em `/`, CSS e imagem); corrigido `SyntaxWarning` (`\S` na docstring de `api.py`); contato com o banco ainda a confirmar via `/api/health`.
+- **11/11/2026 — Dúvida da aluna**: explicado o que é a seção da API no frontend (lista de endereços GET/POST); aguardando decisão: remover, manter ou simplificar.
+- **11/11/2026 — Seção removida**: aluna escolheu remover a seção da API da página; `index.html` só com layout + comentário-guia; estilos `.conteudo` removidos do CSS.
 
 ## Documentação adicional
 

@@ -146,6 +146,7 @@ Dependências: `pip install -r requirements.txt` (Flask + cliente Supabase).
 * Frontend 100% do aluno: `app.js` removido a pedido (página estática, sem JS); o Flask segue servindo o HTML + a API.
 * Frontend simplificado: classes CSS renomeadas para português, seção da API só com `<p>` (sem `ul`/`li`/`code`), estilos sem uso removidos.
 * README raiz criado com contexto, "não fazer" e daily (atualizado a cada conversa).
+* Seção da API removida do frontend a pedido (página só com layout; endpoints seguem documentados aqui).
 
 **Endpoints:** `GET /api/health`, `GET/POST /api/eventos`, `POST /api/vendas`, `POST /api/vendas/<id>/comprovante`, `POST /api/vendas/<id>/aprovar`, `POST /api/vendas/<id>/cancelar`, `GET /api/ingressos?email=`, `POST /api/checkin`, `POST /api/auth/login`.
 
