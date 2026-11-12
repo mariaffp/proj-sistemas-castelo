@@ -22,8 +22,8 @@ class Lote:
         self.id = next(_ids)
         self.evento = evento
         self.tipo = tipo
-        # TODO: dinheiro em centavos (int), não float. E `mudar_valor` não pode
-        # afetar vendas antigas (ver BUG em venda.py: congelar preço na venda).
+        # Preço em float (reais), igual ao schema (lotes.preco). Vendas antigas
+        # não são afetadas: a Venda congela o preço — ver venda.py.
         self.valor = valor
         # TODO: separar `quantidade_total` de `quantidade_disponivel` (README)
         # para relatório de vendidos vs. restantes.
@@ -37,9 +37,11 @@ class Lote:
         self.valor = novo_valor
 
     def decrementar_estoque(self, quantidade: int = 1) -> None:
-        # Boa guarda (ativo + estoque)! Falta: rejeitar quantidade <= 0.
+        # Valida tudo antes de mexer no estoque (falha sem efeito colateral).
         # TODO(DB): reserva com UPDATE atômico (estoque >= qtd) p/ não vender
         # o mesmo ingresso 2x em picos de acesso.
+        if quantidade <= 0:
+            raise ValueError("Quantidade precisa ser maior que zero.")
         if not self.ativo or quantidade > self.estoque:
             raise ValueError("Lote inativo ou sem estoque suficiente.")
         self.estoque -= quantidade

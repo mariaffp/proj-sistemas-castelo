@@ -38,37 +38,42 @@ Este backend provê a infraestrutura centralizada para resolver essas dores de f
 
 ## 🗄️ Modelo Simplificado de Dados (Entidades)
 
-1. **User:** `id`, `nome`, `email`, `cpf`, `senha_hash`, `role` (`ADMIN`, `VENDEDOR`, etc.).
+1. **User:** `id`, `nome`, `email`, `cpf`, `senha_hash`, `role` (`ADMIN`, `VENDEDOR`, etc.), `perfil_enum`.
 2. **Evento:** `id`, `titulo`, `descricao`, `data_evento`, `local`, `idade_minima`, `capacidade_total`.
-3. **Lote:** `id`, `evento_id`, `nome` (ex: 1º Lote), `preco`, `quantidade_total`, `quantidade_disponivel`.
-4. **Venda:** `id`, `evento_id`, `lote_id`, `vendedor_id`, `comprador_id`, `valor_total`, `status` (`PENDENTE`, `APROVADO`, `CANCELADO`), `comprovante_hash`.
-5. **Ingresso:** `id`, `venda_id`, `qr_code_hash`, `status_acesso` (`DISPONIVEL`, `UTILIZADO`, `CANCELADO`), `data_checkin`.
+3. **Lote:** `id`, `evento_id`, `nome` (ex: 1º Lote), `preco` (float, reais), `quantidade_total`, `quantidade_disponivel`, `genero`.
+4. **Venda:** `id`, `evento_id`, `lote_id`, `vendedor_id`, `comprador_id`, `quantidade`, `preco_total` (float, congelado), `status` (`PENDENTE`, `APROVADA`, `CANCELADA`).
+5. **Ingresso:** `id`, `venda_id`, `lote_id`, `qr_hash`, `status_acesso` (`DISPONIVEL`, `UTILIZADO`, `CANCELADO`), `data_checkin`.
 
 ---
 
 ## 🚀 Como Executar o Projeto Localmente
 
-```bash
-# 1. Clonar o repositório
-git clone [https://github.com/seu-usuario/sistema-ingressos-backend.git](https://github.com/seu-usuario/sistema-ingressos-backend.git)
-cd sistema-ingressos-backend
+Pré-requisitos: Python 3.10+ e um projeto no Supabase (gratuito).
 
-# 2. Criar ambiente virtual (se Python)
-python -m venv venv
-source venv/bin/activate  # ou venv\Scripts\activate no Windows
+```bash
+# 1. Entrar na pasta do projeto
+cd "C:\TI-3 MODULO NOITE\Projetao"
+
+# 2. Criar e ativar o ambiente virtual
+python -m venv .venv
+.venv\Scripts\activate
 
 # 3. Instalar dependências
 pip install -r requirements.txt
 
-# 4. Configurar variáveis de ambiente
-cp .env.example .env
+# 4. Criar as tabelas: abra o SQL Editor do Supabase e rode o arquivo
+#    projsistemasbackend/schema.sql (1 vez só)
 
-# 5. Executar as migrações do Banco de Dados
-alembic upgrade head
+# 5. Configurar o .env na raiz (veja .env.example):
+#    SUPABASE_URL=...  SUPABASE_KEY=...  QR_SECRET=...
 
-# 6. Iniciar a API
-uvicorn app.main:app --reload
+# 6. Iniciar o backend Flask (serve a API + o frontend)
+python projsistemasbackend\api.py
 ```
+
+Abra http://127.0.0.1:5000 no navegador (não abra o HTML como arquivo).
+
+Demo offline das classes (sem banco): `cd projsistemasbackend` + `python main.py`.
 
 ---
 
@@ -78,107 +83,27 @@ Passo a passo para sair das listas em memória e persistir de verdade.
 
 **1. Criar o projeto:** em [supabase.com](https://supabase.com) → New Project → anote a senha do banco → aguarde provisionar.
 
-**2. Criar as tabelas:** abra o **SQL Editor** no painel e rode (ajuste nomes se preciso):
+**2. Criar as tabelas:** o schema oficial mora em `projsistemasbackend/schema.sql` — abra o **SQL Editor**, cole o conteúdo dele e rode:
 
 ```sql
--- Habilita UUIDs aleatórios
-create extension if not exists "pgcrypto";
-
--- Usuários: herança do Python vira UMA tabela com coluna role
-create table users (
-  id uuid primary key default gen_random_uuid(),
-  nome text not null,
-  email text not null unique,
-  cpf text not null unique,
-  senha_hash text not null,          -- bcrypt/argon2, nunca SHA puro
-  role text not null check (role in ('ADMIN','VENDEDOR','COMPRADOR','VALIDADOR')),
-  ativo boolean not null default true,
-  codigo_vendedor text unique,        -- só p/ VENDEDOR
-  comissao numeric(4,3),              -- ex: 0.100 ; só p/ VENDEDOR
-  data_nascimento date,               -- só p/ COMPRADOR
-  created_at timestamptz default now()
-);
-
-create table eventos (
-  id uuid primary key default gen_random_uuid(),
-  produtor_id uuid not null references users(id),
-  titulo text not null,
-  descricao text,
-  data_evento timestamptz not null,
-  local text,
-  idade_minima int not null default 0,
-  capacidade_total int,
-  created_at timestamptz default now()
-);
-
-create table lotes (
-  id uuid primary key default gen_random_uuid(),
-  evento_id uuid not null references eventos(id) on delete cascade,
-  nome text not null,                 -- ex: "1º Lote Pista"
-  preco_centavos int not null check (preco_centavos > 0),  -- dinheiro em centavos!
-  quantidade_total int not null,
-  quantidade_disponivel int not null,
-  ativo boolean not null default true,
-  created_at timestamptz default now()
-);
-
-create table vendas (
-  id uuid primary key default gen_random_uuid(),
-  evento_id uuid not null references eventos(id),
-  lote_id uuid not null references lotes(id),
-  vendedor_id uuid references users(id),
-  comprador_id uuid references users(id),
-  quantidade int not null check (quantidade > 0),
-  preco_unitario_centavos int not null,  -- preço CONGELADO na venda (não muda se o lote mudar)
-  status text not null default 'PENDENTE'
-    check (status in ('PENDENTE','APROVADA','REPROVADA','CANCELADA')),
-  created_at timestamptz default now()
-);
-
--- 1 comprovante = 1 uso (constraint real, vale entre restarts/deploys)
-create table comprovantes (
-  id uuid primary key default gen_random_uuid(),
-  venda_id uuid not null unique references vendas(id) on delete cascade,
-  id_pix text not null unique,
-  valor_centavos int not null,
-  data_pagamento timestamptz not null,
-  status text not null default 'PENDENTE'
-    check (status in ('PENDENTE','VALIDO','DUPLICADO')),
-  created_at timestamptz default now()
-);
-
--- 1 ingresso = 1 pessoa; qr_hash único e imutável
-create table ingressos (
-  id uuid primary key default gen_random_uuid(),
-  venda_id uuid not null references vendas(id) on delete cascade,
-  lote_id uuid not null references lotes(id),
-  nome_titular text not null,
-  cpf_titular text not null,
-  email_titular text not null,
-  qr_hash text not null unique,       -- HMAC-SHA256(payload, SECRET), gerado ao aprovar
-  status_acesso text not null default 'DISPONIVEL'
-    check (status_acesso in ('DISPONIVEL','UTILIZADO','CANCELADO')),
-  data_checkin timestamptz,           -- preenchida na portaria
-  created_at timestamptz default now()
-);
-
-create index idx_ingressos_qr on ingressos(qr_hash);  -- check-in < 5s
+-- Schema completo em projsistemasbackend/schema.sql (fonte oficial, não duplique aqui).
+-- Tabelas: users (+perfil_enum), eventos, lotes (preco float8 em reais, +genero),
+-- vendas (preco_total float8 congelado), comprovantes (valor_total float8), ingressos.
 ```
 
-**3. Segurança (RLS):** o backend acessa com a chave `service_role` (só no servidor, **nunca** no frontend). Se expor via `anon key`, crie policies por tabela/role.
+**3. Segurança:** o backend acessa com a chave secreta (`SUPABASE_KEY`, só no servidor, **nunca** no frontend). Ative RLS nas tabelas se for expor via `anon key`.
 
-**4. Conectar o Python:** em Project Settings → Database, copie a **connection string** (use o pooler na API) e salve no `.env`:
+**4. Conectar o Python:** em Project Settings → API, copie a URL e a chave secreta para o `.env` (veja `.env.example`):
 
 ```bash
-DATABASE_URL=postgresql+psycopg2://postgres:<senha>@<host>:6543/postgres
 SUPABASE_URL=https://<projeto>.supabase.co
-SUPABASE_SERVICE_KEY=<service_role>
+SUPABASE_KEY=<service_role-ou-secret>
 QR_SECRET=<segredo-aleatorio-p/ HMAC>
 ```
 
-Dependências: `pip install sqlalchemy alembic psycopg2-binary`.
+Dependências: `pip install -r requirements.txt` (Flask + cliente Supabase).
 
-**5. Migrations:** aponte o Alembic para `DATABASE_URL` e rode `alembic upgrade head` — o SQL acima vira sua primeira migration.
+**5. Tabelas:** o SQL acima já está pronto em `projsistemasbackend/schema.sql` — é só colar no SQL Editor e rodar (sem Alembic; fora do escopo atual).
 
 > 💡 Regras que viram constraints: Pix único (`id_pix unique`), QR único (`qr_hash unique`), cancelamento = só troca `status` (nunca `delete`), comissão de `CANCELADA` = 0 (na query, com `case when`).
 
@@ -204,3 +129,25 @@ Dependências: `pip install sqlalchemy alembic psycopg2-binary`.
 7. Comissão de venda cancelada ainda retorna valor cheio — deve zerar.
 
 **Próximos passos sugeridos:** criar o banco (ver guia acima) → models SQLAlchemy → auth JWT → endpoints da API → parser WhatsApp → envio de e-mail → check-in na portaria.
+
+---
+
+## 🧾 Contexto: Simplificação Flask + Supabase (11/11/2026)
+
+**Decisão:** voltar ao escopo pedido pelo professor — backend Python com **Flask**, frontend **HTML + CSS + um pouco de JS**, persistência no **Supabase**. Saíram do plano: FastAPI/uvicorn, JWT, SQLAlchemy/Alembic, parser de WhatsApp e envio de e-mail (ideias registradas, não implementadas).
+
+**O que mudou:**
+* `projsistemasbackend/api.py` virou a API Flask de verdade: serve o frontend (`projfrontend/`) + endpoints `/api/*` com as regras de negócio (preço congelado, Pix único, QR com HMAC, anti duplo check-in, baixa de estoque otimista).
+* `projfrontend/index.html` completado (estava truncado) + `app.js` (lista eventos, compra, comprovante, meus ingressos, aprovar, check-in) + estilos novos no `style.css`. Caminho da imagem corrigido para relativo.
+* Novos: `requirements.txt`, `.env.example`, `projsistemasbackend/schema.sql` (tabelas prontas p/ o SQL Editor).
+* Bugs corrigidos nas classes (valem p/ a demo `main.py`): preço congelado na venda, devolução de estoque idempotente, comissão zerada se cancelada, quantidade ≤ 0 rejeitada. Os demais TODOs das classes seguem documentados (a API nova já trata os 7 itens via banco).
+* Login simplificado (`POST /api/auth/login`, sem JWT): confere e-mail + senha (hash `werkzeug`) e devolve o perfil.
+* Adaptação ao schema real do Supabase: dinheiro em float8 (reais) — `lotes.preco`, `vendas.preco_total` (congelado), `comprovantes.valor_total` — com comparação por tolerância; novas colunas `lotes.genero` e `users.perfil_enum`; inserts com `id`/`created_at` explícitos (funcionam com ou sem defaults no banco); teste focado em `test_api_helpers.py`.
+* Frontend 100% do aluno: `app.js` removido a pedido (página estática, sem JS); o Flask segue servindo o HTML + a API.
+* Frontend simplificado: classes CSS renomeadas para português, seção da API só com `<p>` (sem `ul`/`li`/`code`), estilos sem uso removidos.
+* README raiz criado com contexto, "não fazer" e daily (atualizado a cada conversa).
+
+**Endpoints:** `GET /api/health`, `GET/POST /api/eventos`, `POST /api/vendas`, `POST /api/vendas/<id>/comprovante`, `POST /api/vendas/<id>/aprovar`, `POST /api/vendas/<id>/cancelar`, `GET /api/ingressos?email=`, `POST /api/checkin`, `POST /api/auth/login`.
+
+**Gerar hash de senha p/ seed de admin/vendedor:**
+`python -c "from werkzeug.security import generate_password_hash; print(generate_password_hash('sua-senha'))"`

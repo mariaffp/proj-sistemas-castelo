@@ -4,42 +4,74 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Página de Eventos</title>
+    <title>Flima - Ingressos</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-    <header class="top-nav">
-        <nav class="nav-links">
-            <a href="#" class="btn-nav">Início</a>
-            <a href="#" class="btn-nav">Eventos</a>
-            <a href="#" class="btn-nav">Sobre nós</a>
-            <a href="#" class="btn-nav">Ajuda</a>
-            <a href="#" class="link-conta">Minha Conta</a>
+    <header class="topo">
+        <nav class="links">
+            <a href="#" class="botao">Início</a>
+            <a href="#" class="botao">Eventos</a>
+            <a href="#" class="botao">Sobre nós</a>
+            <a href="#" class="botao">Ajuda</a>
+            <a href="#" class="conta">Minha Conta</a>
+            <div class="logo">
+                <img src="assets/logo.png" alt="Logo Flima">
+            </div>
         </nav>
     </header>
 
-    <div class="divider">
-        <span class="line"></span>
-        <span class="icon">❖</span>
-        <span class="line"></span>
+    <div class="divisoria">
+        <span class="linha"></span>
+        <span class="icone">❖</span>
+        <span class="linha"></span>
     </div>
 
-    <section class="banner-container">
+    <section class="caixa-banner">
         <div class="banner">
-            <button class="arrow left">&larr;</button>
-            <div class="banner-image">
-                <img src="C:\TI-3 MODULO NOITE\Projetao\projfrontend\assets\show.JPG" alt="Banner Eventos">
+            <button class="seta esquerda">&larr;</button>
+            <div class="foto-banner">
+                <img src="assets/show.JPG" alt="Banner Eventos">
             </div>
-            <button class="arrow right">&rarr;</button>
+            <button class="seta direita">&rarr;</button>
         </div>
     </section>
 
-    <div class="dotted-bar"></div>
+    <div class="barra-pontilhada"></div>
 
+    <main class="conteudo-principal">
+        <aside class="lateral">
+            <div class="botao-lateral">Eventos</div>
+            <p class="texto-lateral">
+                Venda direta de ingressos, sem taxas abusivas: escolha o evento,
+                reserve seu lote, pague via Pix e receba seu QR Code.
+            </p>
+        </aside>
 
-    <main class="main-content">
-        <aside class="sidebar">
-            <div class="btn-sidebar">Eventos</div>
-            <p class="sidebar-text">
+        <div class="conteudo">
+            <section id="api">
+                <h2>API disponível</h2>
+                <p>Este frontend é estático. A API Flask já responde nestes endereços:</p>
+                <p>GET /api/eventos - lista eventos com lotes</p>
+                <p>POST /api/eventos - cria evento (com lotes)</p>
+                <p>POST /api/vendas - cria venda PENDENTE</p>
+                <p>POST /api/vendas/(id)/comprovante - anexa Pix</p>
+                <p>POST /api/vendas/(id)/aprovar - aprova e emite QR</p>
+                <p>POST /api/vendas/(id)/cancelar - cancela e devolve estoque</p>
+                <p>GET /api/ingressos?email=... - ingressos do comprador</p>
+                <p>POST /api/checkin - valida QR na portaria</p>
+                <p>POST /api/auth/login - login simples</p>
+                <p>Apague esta seção quando montar suas telas.</p>
+            </section>
+        </div>
+    </main>
+
+    <footer class="rodape">
+        <p>TicketSimples - projeto acadêmico (Flask + Supabase). Abra via http://127.0.0.1:5000</p>
+    </footer>
+
+</body>
+
+</html>

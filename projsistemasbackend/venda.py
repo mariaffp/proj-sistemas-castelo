@@ -28,9 +28,8 @@ class Venda:
 
     def __init__(self, comprador: Comprador, vendedor: Vendedor,
                  lote: Lote, quantidade: int):
-        # BUG: estoque é reservado ANTES de qualquer validação. Se quantidade
-        # for 0/negativa ou o lote estiver inativo, o estoque já foi mexido.
-        # TODO: validar tudo primeiro; no banco, fazer dentro de 1 transação.
+        # Reserva o estoque; decrementar_estoque valida qtd > 0, lote ativo e
+        # saldo ANTES de mexer no estoque (se falhar, não há efeito colateral).
         lote.decrementar_estoque(quantidade)   # reserva o estoque
         self.id = next(_ids)
         self.data_hora = datetime.now()
@@ -38,14 +37,14 @@ class Venda:
         self.comprador = comprador
         self.vendedor = vendedor
         self.lote = lote
+        # Preço CONGELADO na venda: mudança futura no lote não afeta esta venda.
+        self.preco_unitario = lote.valor
+        self._estoque_devolvido = False
         self.comprovante: Comprovante | None = None
         self.ingressos = [
             Ingresso(lote, comprador.nome, comprador.cpf, comprador.email)
             for _ in range(quantidade)
         ]
-        # BUG GRAVE (financeiro): `valor_total` usa `lote.valor` ATUAL.
-        # Se o Admin mudar o preço do lote depois, o total de vendas antigas
-        # muda junto! TODO: congelar `self.preco_unitario = lote.valor` aqui.
 
     # atributos "derivados": calculados, em vez de guardados e desatualizados
     @property
@@ -59,20 +58,21 @@ class Venda:
 
     @property
     def valor_total(self) -> float:
-        return self.quantidade * self.lote.valor
+        return self.quantidade * self.preco_unitario
 
     def recalcular_total(self) -> float:
         # NOTA: redundante com a property `valor_total` — pode apagar.
         return self.valor_total
 
     def calcular_comissao(self) -> float:
-        # TODO: venda CANCELADA/REPROVADA deve retornar 0 (regra crítica:
-        # cancelamento subtrai faturamento e comissões sem apagar registro).
+        # Cancelada/reprovada não gera comissão (zera sem apagar o registro).
+        if self.status in (Venda.CANCELADA, Venda.REPROVADA):
+            return 0.0
         return self.valor_total * self.vendedor.comissao
 
     def anexar_comprovante(self, comprovante: Comprovante) -> bool:
-        # TODO: comparar float com != dá problema (0.1+0.2). Use centavos (int)
-        # ou Decimal para dinheiro.
+        # NOTA: comparar float com != dá problema (0.1+0.2); a API usa
+        # tolerância (ver valores_iguais em api.py).
         if comprovante.valor != self.valor_total:
             raise ValueError("Valor do comprovante difere do total da venda.")
         # NOTA: mistura retorno bool com exceção — padronize (sugestão: exceção
@@ -88,10 +88,10 @@ class Venda:
             ing.marcar_como_emitido()
 
     def devolver_estoque(self) -> None:
-        # BUG: sem idempotência — chamar 2x (reprovar + cancelar) devolve 2x!
-        # TODO: guardar `self._estoque_devolvido` ou checar o status anterior
-        # antes de devolver. E não mexa em `lote.estoque` direto: crie
-        # `Lote.devolver(qtd)` para manter o encapsulamento.
+        # Idempotente: reprovar + cancelar (ou duplo clique) devolve 1x só.
+        if self._estoque_devolvido:
+            return
+        self._estoque_devolvido = True
         self.lote.estoque += self.quantidade
 
     def __str__(self) -> str:

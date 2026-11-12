@@ -1,19 +1,16 @@
-/* Configurações globais de fonte e fundo */
+
 body {
     margin: 0;
     font-family: Arial, sans-serif;
     background-color: #b5b8d6;
-    /* Tom lilás/cinza de fundo */
 }
 
-/* Barra de Navegação Superior */
-.top-nav {
+.topo {
     background: linear-gradient(to right, #d4a5d8, #e04772);
-    /* Degradê rosa/lilás do topo */
     padding: 15px 30px;
 }
 
-.nav-links {
+.links {
     display: flex;
     justify-content: center;
     align-items: center;
@@ -21,8 +18,7 @@ body {
     flex-wrap: wrap;
 }
 
-/* Botões de navegação no formato pílula */
-.btn-nav {
+.botao {
     background-color: #ffffff;
     color: #000;
     text-decoration: none;
@@ -33,35 +29,33 @@ body {
     border: 2px solid #000;
 }
 
-.link-conta {
+.conta {
     color: #8b0020;
     text-decoration: underline;
     font-weight: bold;
 }
 
-/* Divisória Decorativa */
-.divider {
+.divisoria {
     display: flex;
     align-items: center;
     justify-content: center;
     margin: 20px 0;
 }
 
-.divider .line {
+.divisoria .linha {
     flex-grow: 1;
     height: 2px;
     background-color: #000;
     max-width: 40%;
 }
 
-.divider .icon {
+.divisoria .icone {
     margin: 0 15px;
     font-size: 24px;
     color: #000;
 }
 
-/* Banner Principal (Carrossel) */
-.banner-container {
+.caixa-banner {
     display: flex;
     justify-content: center;
     padding: 10px 20px;
@@ -71,7 +65,6 @@ body {
     display: flex;
     align-items: center;
     background-color: #e0284f;
-    /* Fundo vermelho/rosa escuro do banner */
     border-radius: 50px;
     padding: 10px;
     width: 90%;
@@ -79,7 +72,7 @@ body {
     box-shadow: 0px 6px 10px rgba(0, 0, 0, 0.2);
 }
 
-.banner-image {
+.foto-banner {
     flex-grow: 1;
     background-color: #e8f4f8;
     border-radius: 40px;
@@ -88,14 +81,13 @@ body {
     justify-content: center;
 }
 
-.banner-image img {
+.foto-banner img {
     width: 100%;
     height: 180px;
     object-fit: cover;
 }
 
-/* Setas do carrossel */
-.arrow {
+.seta {
     background: none;
     border: none;
     font-size: 40px;
@@ -105,26 +97,24 @@ body {
     color: #000;
 }
 
-/* Linha Pontilhada / Tracejada */
-.dotted-bar {
+.barra-pontilhada {
     border-top: 8px dashed #000;
     margin: 20px 40px;
 }
 
-/* Conteúdo Principal e Sidebar */
-.main-content {
+.conteudo-principal {
     display: flex;
     padding: 20px;
 }
 
-.sidebar {
+.lateral {
     background-color: #e0284f;
     width: 250px;
     padding: 20px;
     border-radius: 10px;
 }
 
-.btn-sidebar {
+.botao-lateral {
     background-color: #ffffff;
     text-align: center;
     padding: 10px;
@@ -134,9 +124,38 @@ body {
     margin-bottom: 15px;
 }
 
-.sidebar-text {
+.texto-lateral {
     color: #ffffff;
     font-size: 14px;
     line-height: 1.5;
 }
 
+.conteudo {
+    flex: 1;
+    margin-left: 20px;
+    min-width: 0;
+}
+
+.conteudo section {
+    background-color: #ffffff;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.conteudo h2 {
+    margin-top: 0;
+    color: #8b0020;
+}
+
+.rodape {
+    text-align: center;
+    padding: 10px;
+    font-size: 13px;
+}
+
+.logo {
+    text-align: right;
+    display: flex;
+    size: 20px;
+}

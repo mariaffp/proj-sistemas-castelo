@@ -23,7 +23,7 @@ class Comprovante:
         # TODO: normalizar (strip/upper) + guardar hash do comprovante; hoje
         # "PIX123" e " pix123 " passam como dois Pix diferentes.
         self.id_pix = id_pix
-        self.valor = valor  # TODO: dinheiro em centavos (int), não float.
+        self.valor = valor  # float em reais, igual ao schema (comprovantes.valor_total).
         self.data_hora_pagamento = data_hora_pagamento
         self.status_validacao = "PENDENTE"
         # TODO(DB): FK `venda_id` — hoje o vínculo só existe do lado da Venda.
