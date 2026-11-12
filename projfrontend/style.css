@@ -141,3 +141,8 @@ body {
     display: flex;
     size: 20px;
 }
+
+.fotos-eventos{
+    display: flex;
+    size: 10px;
+}
