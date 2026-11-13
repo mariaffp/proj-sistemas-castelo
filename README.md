@@ -22,9 +22,12 @@ Projetao/
 ├── requirements.txt                 # dependências Python
 ├── .env / .env.example              # chaves (nunca commitar o .env!)
 ├── projfrontend/                    # FRONTEND DA ALUNA (estático)
-│   ├── index.html
+│   ├── index.html                   # início + eventos + seções
+│   ├── evento.html                  # detalhe do evento + lotes
+│   ├── compra.html                  # formulário de compra
+│   ├── conta.html                   # perfil + meus ingressos
 │   ├── style.css
-│   └── assets/show.JPG
+│   └── assets/
 └── projsistemasbackend/             # backend Flask + modelo
     ├── api.py                       # API Flask (serve o front + /api/*)
     ├── schema.sql                   # tabelas (fonte oficial do schema)
@@ -93,6 +96,12 @@ _Convenção: este daily é atualizado a cada conversa/prompt._
 - **11/11/2026 — Testes da aluna**: `main.py` OK; Flask servindo a página (200 em `/`, CSS e imagem); corrigido `SyntaxWarning` (`\S` na docstring de `api.py`); contato com o banco ainda a confirmar via `/api/health`.
 - **11/11/2026 — Dúvida da aluna**: explicado o que é a seção da API no frontend (lista de endereços GET/POST); aguardando decisão: remover, manter ou simplificar.
 - **11/11/2026 — Seção removida**: aluna escolheu remover a seção da API da página; `index.html` só com layout + comentário-guia; estilos `.conteudo` removidos do CSS.
+- **13/11/2026 — Front em um arquivo**: logo alinhada à esquerda no topo (flex); `index.html` com 7 partes por âncora (#inicio, #eventos, #detalhe, #compra, #sobre, #ajuda, #conta); cartões de evento, tabela de lotes e formulários simples; CSS só com classes novas em português.
+- **13/11/2026 — Páginas novas + hover**: criados `evento.html`, `compra.html`, `conta.html` (perfil + ingressos); hover do cartão mostra `.cartao-tras` com detalhes e botão para `evento.html` (troca do giro 3D por mostrar/esconder simples); CSS novo: `.cartao`, `.foto-evento`, `.ingresso`, `.qr`.
+- **13/11/2026 — Giro 180°**: cartão vira de verdade no hover (`.cartao-giro` com `rotateY(180deg)`, frente/verso absolutos + `backface-visibility`); respeita `prefers-reduced-motion`.
+- **13/11/2026 — Compra via perfil**: compra não pede mais nome/CPF/e-mail/nascimento (usa a conta, mostra "Comprando como"); seção de conta removida da landing (só em `conta.html`); ajuda aponta para a conta.
+- **13/11/2026 — Landing enxuta**: seções de detalhe e compra removidas do `index.html` (conteúdo vive em `evento.html` e `compra.html`); landing ficou só com banner, eventos, sobre e ajuda.
+- **13/11/2026 — Integração front-back**: explicado o mapa página→endpoint (`fetch` em `/api/*`); gaps achados: sem endpoint de perfil/alterar e-mail, sem tela de comprovante Pix, `admin.html`/`portaria.html` só placeholders; regra sem-JS liberada pelos comentários da aluna.
 
 ## Documentação adicional
 

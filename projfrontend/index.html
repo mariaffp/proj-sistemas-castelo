@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-BR">
 
 <head>
     <meta charset="UTF-8">
@@ -11,15 +11,15 @@
 <body>
 
     <header class="topo">
+        <div class="logo">
+            <img src="assets/logo.png" alt="Logo Flima">
+        </div>
         <nav class="links">
-            <a href="#" class="botao">Início</a>
-            <a href="#" class="botao">Eventos</a>
-            <a href="#" class="botao">Sobre nós</a>
-            <a href="#" class="botao">Ajuda</a>
-            <a href="#" class="conta">Minha Conta</a>
-            <div class="logo">
-                <img src="assets/logo.png" alt="Logo Flima">
-            </div>
+            <a href="#inicio" class="botao">Início</a>
+            <a href="#eventos" class="botao">Eventos</a>
+            <a href="#sobre" class="botao">Sobre nós</a>
+            <a href="#ajuda" class="botao">Ajuda</a>
+            <a href="conta.html" class="conta">Minha Conta</a>
         </nav>
     </header>
 
@@ -29,7 +29,7 @@
         <span class="linha"></span>
     </div>
 
-    <section class="caixa-banner">
+    <section id="inicio" class="caixa-banner">
         <div class="banner">
             <button class="seta esquerda">&larr;</button>
             <div class="foto-banner">
@@ -41,7 +41,7 @@
 
     <div class="barra-pontilhada"></div>
 
-    <main class="conteudo-principal">
+    <main id="eventos" class="conteudo-principal">
         <aside class="lateral">
             <div class="botao-lateral">Eventos</div>
             <p class="texto-lateral">
@@ -50,14 +50,64 @@
             </p>
         </aside>
 
-        <div>
-            <div class="fotos-eventos">
-                <img src="assets/teatro.JPG">
-                <img src="assets/show2.JPG">
+        <div class="lista-eventos">
+            <div class="cartao">
+                <div class="cartao-giro">
+                    <div class="cartao-frente">
+                        <img src="assets/teatro.JPG" alt="Peça de teatro">
+                        <h3>Noite de Teatro</h3>
+                        <p>20/12/2026</p>
+                        <a href="evento.html" class="botao">Ver detalhes</a>
+                        <!-- USAR O SCRIPT JS PARA FETCH EVENTOS-->
+                    </div>
+                    <div class="cartao-tras">
+                        <p>Teatro Santa Isabel, Recife. Classificação: 14 anos.</p>
+                        <a href="evento.html" class="botao">Abrir evento</a>
+                    </div>
+                </div>
             </div>
-
+            <div class="cartao">
+                <div class="cartao-giro">
+                    <div class="cartao-frente">
+                        <img src="assets/show2.JPG" alt="Show ao vivo">
+                        <h3>Show de Rock</h3>
+                        <p>15/01/2027</p>
+                        <a href="evento.html" class="botao">Ver detalhes</a>
+                    </div>
+                    <div class="cartao-tras">
+                        <p>Praça de Belo Horizonte. Classificação: 16 anos.</p>
+                        <a href="evento.html" class="botao">Abrir evento</a>
+                    </div>
+                </div>
+            </div>
         </div>
     </main>
+
+    <div class="barra-pontilhada"></div>
+
+    <section id="sobre" class="secao">
+        <h2 class="titulo-secao">Sobre nós</h2>
+        <p>Flima Ingressos é um projeto acadêmico da Maria Fernanda para produtoras independentes
+            venderem ingressos sem taxas abusivas.</p>
+    </section>
+
+    <section id="ajuda" class="secao">
+        <h2 class="titulo-secao">Ajuda - Perguntas Comuns</h2>
+        <p><b>Como recebo meu ingresso?</b> Após o pagamento via Pix, seu QR Code é liberado.</p>
+        <p><b>Perdi meu QR Code?</b> Vá em <a href="conta.html">Minha Conta</a> para ver seu perfil e ingressos.</p>
+        <p><b>Tem mais perguntas? Por favor, preencher:</b></p>
+        <div>
+            <form action="/enviar-dados" method="POST">
+                <label for="nome">Pergunta:</label>
+                <input type="text" id="pergunta" name="pergunta" required>
+                
+                <label for="email">E-mail:</label>
+                <input type="email" id="email" name="email" required>
+                
+                <button type="submit">Enviar</button>
+            </form>
+        </div>
+    </section>
 
     <footer class="rodape">
         <p>Flima Ingressos - projeto acadêmico (Flask + Supabase). Abra via http://127.0.0.1:5000</p>

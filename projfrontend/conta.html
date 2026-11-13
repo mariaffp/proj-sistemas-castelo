@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minha Conta - Flima</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header class="topo">
+        <div class="logo">
+            <img src="assets/logo.png" alt="Logo Flima">
+        </div>
+        <nav class="links">
+            <a href="index.html" class="botao">Início</a>
+            <a href="index.html#eventos" class="botao">Eventos</a>
+            <a href="conta.html" class="conta">Minha Conta</a>
+        </nav>
+    </header>
+
+    <div class="divisoria">
+        <span class="linha"></span>
+        <span class="icone">❖</span>
+        <span class="linha"></span>
+    </div>
+
+    <section class="secao">
+        <h2 class="titulo-secao">Meu perfil</h2>
+        <p><b>Nome:</b> Maria Fernanda</p>
+        <p><b>CPF:</b> 123.456.789-00</p>
+        <p><b>E-mail:</b> maria@email.com</p>
+        <p><b>Nascimento:</b> 10/05/2000</p>
+        <!--fetch para pegar os dados do perfil e tipo de perfil e tem que ter alguma forma de mudar o email né-->
+    </section>
+
+    <section class="secao">
+        <h2 class="titulo-secao">Meus ingressos</h2>
+        <div class="ingresso">
+            <p><b>Show de Rock</b> - 1º lote</p>
+            <div class="qr">QR Code</div>
+            <p>Status: DISPONIVEL</p>
+        </div>
+        <div class="ingresso">
+            <p><b>Noite de Teatro</b> - 2º lote</p>
+            <div class="qr">QR Code</div>
+            <p>Status: DISPONIVEL</p>
+            <!-- aqui tem que ter um fetch de ingressos comprador também-->
+        </div>
+    </section>
+
+    <footer class="rodape">
+        <p>Flima Ingressos - projeto acadêmico (Flask + Supabase). Abra via http://127.0.0.1:5000</p>
+    </footer>
+
+</body>
+
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comprar ingresso - Flima</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header class="topo">
+        <div class="logo">
+            <img src="assets/logo.png" alt="Logo Flima">
+        </div>
+        <nav class="links">
+            <a href="index.html" class="botao">Início</a>
+            <a href="index.html#eventos" class="botao">Eventos</a>
+            <a href="conta.html" class="conta">Minha Conta</a>
+        </nav>
+    </header>
+
+    <div class="divisoria">
+        <span class="linha"></span>
+        <span class="icone">❖</span>
+        <span class="linha"></span>
+    </div>
+
+    <section class="secao">
+        <h2 class="titulo-secao">Comprar ingresso</h2>
+        <p><b>Evento:</b> Show de Rock - 1º lote - R$ 50,00</p>
+        <p>Como funciona: 1) escolha o lote, 2) pague via Pix, 3) receba seu QR Code.</p>
+        <p>Comprando como: <b>Maria Fernanda</b> (maria@email.com)</p>
+        <form class="formulario">
+            <label class="campo">Lote:
+                <select name="lote">
+                    <option>1º lote - R$ 50,00</option>
+                    <option>2º lote - R$ 70,00</option>
+                </select>
+            </label>
+            <label class="campo">Quantidade:
+                <input type="number" name="quantidade" value="1" min="1">
+            </label>
+            <label class="campo">Código do vendedor (opcional):
+                <input type="text" name="codigo">
+            </label>
+            <button type="submit" class="botao">Confirmar compra</button>
+        </form>
+        <p><a href="evento.html" class="botao">Voltar ao evento</a></p>
+    </section>
+
+    <footer class="rodape">
+        <p>Flima Ingressos - projeto acadêmico (Flask + Supabase). Abra via http://127.0.0.1:5000</p>
+    </footer>
+
+</body>
+
+</html>
