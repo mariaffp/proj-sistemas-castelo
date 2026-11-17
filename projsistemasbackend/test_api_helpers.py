@@ -1,10 +1,3 @@
-"""Testes focados dos helpers de dinheiro da API (schema float, sem centavos).
-
-Só usa a stdlib (unittest) e não toca no banco — testa as funções puras.
-Rode dentro de projsistemasbackend/ (depois do pip install):
-    python -m unittest test_api_helpers -v
-"""
-
 import sys
 import unittest
 from pathlib import Path
@@ -26,7 +19,6 @@ class TestDinheiro(unittest.TestCase):
                 self.assertRaises(ValueError, validar_dinheiro, ruim)
 
     def test_total_arredondado(self):
-        # 3 x 19.99 em float dá 59.9699...; o total congela em 59.97
         self.assertEqual(round(3 * 19.99, 2), 59.97)
 
     def test_tolerancia(self):

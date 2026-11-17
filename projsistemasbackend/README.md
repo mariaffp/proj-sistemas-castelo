@@ -132,6 +132,16 @@ Dependências: `pip install -r requirements.txt` (Flask + cliente Supabase).
 
 ---
 
+## Revisões humanas(eu):
+
+Adiministrador seria UMA PESSOA SÓ, O MEU LOGIN pois eu que ajudo os vendedores a ter o controle de seus perfis no site. Nao faz sentido adiministrador ser dos eventos e da produtora. 
+
+Quero ter formas de login e rotas protegidas por perfil
+
+tem um tipo de perfil que acho que foi descontinuado, o do "porteiro" que valida os qr codes de ingressos na entrada
+
+Vendedor pode sim cadastrar e editar os eventos que ele fez, ou então da equipe da empresa dele
+
 ## 🧾 Contexto: Simplificação Flask + Supabase (11/11/2026)
 
 **Decisão:** voltar ao escopo pedido pelo professor — backend Python com **Flask**, frontend **HTML + CSS + um pouco de JS**, persistência no **Supabase**. Saíram do plano: FastAPI/uvicorn, JWT, SQLAlchemy/Alembic, parser de WhatsApp e envio de e-mail (ideias registradas, não implementadas).
@@ -148,7 +158,27 @@ Dependências: `pip install -r requirements.txt` (Flask + cliente Supabase).
 * README raiz criado com contexto, "não fazer" e daily (atualizado a cada conversa).
 * Seção da API removida do frontend a pedido (página só com layout; endpoints seguem documentados aqui).
 
-**Endpoints:** `GET /api/health`, `GET/POST /api/eventos`, `POST /api/vendas`, `POST /api/vendas/<id>/comprovante`, `POST /api/vendas/<id>/aprovar`, `POST /api/vendas/<id>/cancelar`, `GET /api/ingressos?email=`, `POST /api/checkin`, `POST /api/auth/login`.
+**Endpoints:** `GET /api/health`, `GET/POST /api/eventos`, `PUT /api/eventos/<id>`, `POST /api/vendas`, `POST /api/vendas/<id>/comprovante`, `POST /api/vendas/<id>/aprovar`, `POST /api/vendas/<id>/cancelar`, `GET /api/ingressos?email=`, `POST /api/checkin`, `POST /api/auth/login` (devolve token), `GET/POST /api/admin/usuarios`, `PATCH /api/admin/usuarios/<id>`, `POST /api/admin/usuarios/<id>/senha`. Rotas protegidas exigem `Authorization: Bearer <token>` (VENDEDOR: eventos/aprovar/cancelar; VALIDADOR: check-in; ADMIN: gerenciar usuários).
 
 **Gerar hash de senha p/ seed de admin/vendedor:**
 `python -c "from werkzeug.security import generate_password_hash; print(generate_password_hash('sua-senha'))"`
+
+---
+
+## 🧾 Contexto: Papéis e rotas protegidas (17/11/2026)
+
+**Decisões da dona (seção "Revisões humanas" acima) implementadas:**
+
+* **ADMIN é uma pessoa só** (seu login): cuida dos perfis dos vendedores (criar, bloquear/desbloquear, comissão, redefinir senha), não de eventos. O schema impede um segundo ADMIN (`users_single_admin`).
+* **Vendedor resolve as vendas dele**: aprova/reprova/cancela as vendas dos próprios eventos; cria e edita eventos dele ou da equipe (mesma `empresa` em `users`).
+* **Porteiro de volta**: perfil `VALIDADOR`, só faz check-in (`POST /api/checkin`).
+* **Login com token + rotas por perfil** (sem JWT): `POST /api/auth/login` devolve `token` (assinado, válido 12h); rotas protegidas exigem `Authorization: Bearer <token>`. Compra, comprovante, vitrine de eventos e "meus ingressos" seguem abertos (comprador não tem login).
+* Demo offline acompanhou: `adm.py` gerencia vendedores, `vendedor.py` aprova vendas e edita eventos, novo `porteiro.py`, `main.py` com o fluxo novo, testes em `test_perfis.py` (`python -m unittest test_perfis -v`).
+
+**Migração (para quem já rodou o schema antigo):** no SQL Editor do Supabase:
+
+```sql
+alter table users add column if not exists empresa text;
+create unique index if not exists users_single_admin on users (role)
+  where (role = 'ADMIN');
+```

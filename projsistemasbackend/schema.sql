@@ -16,6 +16,7 @@ create table if not exists users (
   ativo boolean not null default true,
   codigo_vendedor text unique,        -- só p/ VENDEDOR
   comissao numeric,                   -- ex: 0.100 ; só p/ VENDEDOR
+  empresa text,                       -- só p/ VENDEDOR (equipe: mesma empresa edita junto)
   data_nascimento date,               -- só p/ COMPRADOR
   created_at timestamptz default now(),
   perfil_enum text                    -- perfil espelhado (a API grava = role)
@@ -23,7 +24,7 @@ create table if not exists users (
 
 create table if not exists eventos (
   id uuid primary key default gen_random_uuid(),
-  produtor_id uuid references users(id),  -- opcional: a API cria evento sem login
+  produtor_id uuid references users(id),  -- dono: VENDEDOR logado (equipe da mesma empresa também edita)
   titulo text not null,
   descricao text,
   data_evento timestamptz not null,
@@ -86,6 +87,10 @@ create table if not exists ingressos (
 );
 
 create index if not exists idx_ingressos_qr on ingressos(qr_hash);  -- check-in rápido
+
+-- ADMIN é UMA pessoa só (seu login): o banco impede um segundo ADMIN
+create unique index if not exists users_single_admin on users (role)
+  where (role = 'ADMIN');
 
 -- Admin de exemplo (troque o hash! gere com):
 --   python -c "from werkzeug.security import generate_password_hash; print(generate_password_hash('sua-senha'))"

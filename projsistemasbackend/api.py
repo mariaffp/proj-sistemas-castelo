@@ -1,17 +1,3 @@
-r"""API Flask do sistema de ingressos (backend simples + Supabase).
-
-Como rodar (da raiz do projeto):
-    python -m venv .venv
-    .venv\Scripts\activate
-    pip install -r requirements.txt
-    python projsistemasbackend\api.py
-    abra http://127.0.0.1:5000
-
-O Flask serve o frontend (pasta projfrontend/) e os endpoints /api/*.
-As classes de domínio (usuario.py, evento.py, ...) continuam valendo para a
-demo offline: `python main.py` dentro de projsistemasbackend/.
-"""
-
 from __future__ import annotations
 
 import hashlib
@@ -21,6 +7,7 @@ import re
 import sys
 import uuid
 from datetime import date, datetime, timezone
+from functools import wraps
 from pathlib import Path
 
 try:
@@ -33,16 +20,15 @@ try:
 except ImportError:
     sys.exit("Falta o pacote supabase. Rode: pip install -r requirements.txt")
 
-from flask import Flask, jsonify, request, send_from_directory
+from flask import Flask, g, jsonify, request, send_from_directory
+from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 from werkzeug.security import check_password_hash, generate_password_hash
 
-# ---------------------------------------------------------------- config
+BASE_DIR = Path(__file__).resolve().parent
+FRONT_DIR = BASE_DIR.parent / "projfrontend"
 
-BASE_DIR = Path(__file__).resolve().parent          # projsistemasbackend/
-FRONT_DIR = BASE_DIR.parent / "projfrontend"        # projfrontend/
-
-load_dotenv(BASE_DIR / ".env")          # permite .env ao lado do api.py
-load_dotenv(BASE_DIR.parent / ".env")   # ou .env na raiz do projeto
+load_dotenv(BASE_DIR / ".env")
+load_dotenv(BASE_DIR.parent / ".env")
 
 SUPABASE_URL = os.getenv("SUPABASE_URL", "").strip()
 SUPABASE_KEY = os.getenv("SUPABASE_KEY", "").strip()
@@ -53,13 +39,15 @@ if not SUPABASE_URL or not SUPABASE_KEY:
 if not QR_SECRET:
     sys.exit("Configure QR_SECRET no .env (veja o .env.example).")
 
+AUTH_SECRET = os.getenv("AUTH_SECRET", "").strip() or QR_SECRET
+AUTH_MAX_IDADE = 12 * 3600
+serial = URLSafeTimedSerializer(AUTH_SECRET, salt="ticketsimples-login")
+
 sb = create_client(SUPABASE_URL, SUPABASE_KEY)
 
 app = Flask(__name__, static_folder=str(FRONT_DIR), static_url_path="")
 
 EMAIL_RE = re.compile(r"^[\w.+-]+@[\w-]+(\.[\w-]+)+$")
-
-# ------------------------------------------------------------ helpers
 
 
 def erro(msg, status=400):
@@ -71,7 +59,6 @@ def agora_iso():
 
 
 def validar_dinheiro(valor) -> float:
-    """Reais como float com 2 casas (o schema usa float8, não centavos)."""
     try:
         arredondado = round(float(valor), 2)
     except (TypeError, ValueError):
@@ -82,7 +69,6 @@ def validar_dinheiro(valor) -> float:
 
 
 def valores_iguais(a, b, tolerancia=0.005) -> bool:
-    """Compara floats de dinheiro com tolerância (== exato falha em float)."""
     return abs(float(a) - float(b)) <= tolerancia
 
 
@@ -97,13 +83,12 @@ def email_valido(email) -> bool:
 
 
 def idade_em(data_nasc, data_ref=None) -> int:
-    nasc = date.fromisoformat(data_nasc)   # espera "AAAA-MM-DD"
+    nasc = date.fromisoformat(data_nasc)
     ref = data_ref or date.today()
     return ref.year - nasc.year - ((ref.month, ref.day) < (nasc.month, nasc.day))
 
 
 def gerar_qr(venda_id, numero, total) -> str:
-    """QR = HMAC(payload, QR_SECRET): verificável e único por ingresso."""
     payload = f"venda={venda_id}|ing={numero}/{total}"
     return hmac.new(QR_SECRET.encode(), payload.encode(), hashlib.sha256).hexdigest()
 
@@ -114,16 +99,14 @@ UUID_RE = re.compile(
 
 
 def primeira(tabela, coluna, valor):
-    """Primeira linha onde coluna == valor, ou None."""
     if coluna == "id" or coluna.endswith("_id"):
-        if not UUID_RE.match(str(valor or "")):  # id malformado = não achou
+        if not UUID_RE.match(str(valor or "")):
             return None
     res = sb.table(tabela).select("*").eq(coluna, valor).limit(1).execute()
     return res.data[0] if res.data else None
 
 
 def buscar_comprador_ou_criar(nome, cpf, email, data_nascimento):
-    """Compra sem cadastro prévio: acha o comprador por CPF/e-mail ou cria."""
     if not email_valido(email):
         raise ValueError("e-mail inválido")
     try:
@@ -140,7 +123,6 @@ def buscar_comprador_ou_criar(nome, cpf, email, data_nascimento):
             "nome": nome.strip(),
             "email": email.strip().lower(),
             "cpf": cpf.strip(),
-            # comprador criado na compra; senha aleatória até ele definir uma
             "senha_hash": generate_password_hash(os.urandom(16).hex()),
             "role": "COMPRADOR",
             "perfil_enum": "COMPRADOR",
@@ -153,26 +135,78 @@ def buscar_comprador_ou_criar(nome, cpf, email, data_nascimento):
     return user
 
 
-# ------------------------------------------------------------ frontend
+def gerar_token(user) -> str:
+    return serial.dumps({"id": user["id"], "role": user["role"]})
+
+
+def exigir_login(*roles):
+    def deco(fn):
+        @wraps(fn)
+        def wrap(*args, **kwargs):
+            auth = request.headers.get("Authorization", "")
+            if not auth.startswith("Bearer "):
+                return erro("login necessário", 401)
+            try:
+                dados = serial.loads(auth[7:], max_age=AUTH_MAX_IDADE)
+            except (BadSignature, SignatureExpired):
+                return erro("sessão inválida ou expirada", 401)
+            user = primeira("users", "id", dados.get("id"))
+            if user is None or not user.get("ativo", True):
+                return erro("usuário inválido ou bloqueado", 401)
+            if roles and user["role"] not in roles:
+                return erro("sem permissão para este perfil", 403)
+            g.usuario = user
+            return fn(*args, **kwargs)
+        return wrap
+    return deco
+
+
+def mesma_empresa(a, b) -> bool:
+    ea = (a.get("empresa") or "").strip().lower()
+    eb = (b.get("empresa") or "").strip().lower()
+    return bool(ea) and ea == eb
+
+
+def pode_gerenciar_evento(user, evento) -> bool:
+    prod_id = evento.get("produtor_id")
+    if prod_id is None:
+        return True
+    if prod_id == user["id"]:
+        return True
+    prod = primeira("users", "id", prod_id)
+    return prod is not None and mesma_empresa(user, prod)
+
+
+def pode_gerenciar_venda(user, venda) -> bool:
+    if venda.get("vendedor_id") == user["id"]:
+        return True
+    lote = primeira("lotes", "id", venda["lote_id"])
+    if lote is None:
+        return False
+    evento = primeira("eventos", "id", lote["evento_id"])
+    if evento is None:
+        return False
+    return pode_gerenciar_evento(user, evento)
+
+
+def publico(user) -> dict:
+    return {k: v for k, v in user.items() if k != "senha_hash"}
+
 
 @app.route("/")
 def inicio():
     return send_from_directory(app.static_folder, "index.html")
 
 
-# ------------------------------------------------------------ sistema
-
 @app.route("/api/health")
 def health():
     try:
         sb.table("eventos").select("id").limit(1).execute()
         return jsonify({"ok": True, "supabase": True})
-    except Exception as exc:  # mostra o motivo p/ facilitar o debug
+    except Exception as exc:
         return jsonify({"ok": False, "supabase": False,
                         "detalhe": str(exc)[:300]}), 500
 
-
-# ------------------------------------------------------------ eventos
 
 @app.route("/api/eventos")
 def listar_eventos():
@@ -190,6 +224,7 @@ def listar_eventos():
 
 
 @app.route("/api/eventos", methods=["POST"])
+@exigir_login("VENDEDOR")
 def criar_evento():
     body = request.get_json(silent=True) or {}
     try:
@@ -202,9 +237,9 @@ def criar_evento():
         if not isinstance(lotes_body, list):
             raise ValueError("lotes precisa ser uma lista")
         lotes_ok = []
-        for lote in lotes_body:  # valida TUDO antes de criar o evento
+        for lote in lotes_body:
             if not isinstance(lote, dict):
-                continue  # ignora lote incompleto em vez de falhar tudo
+                continue
             nome = str(lote.get("nome") or "").strip()
             try:
                 qtd = int(lote.get("quantidade", 0))
@@ -226,8 +261,7 @@ def criar_evento():
             "idade_minima": max(0, int(body.get("idade_minima", 0))),
             "capacidade_total": int(cap) if cap not in (None, "") else None,
         }
-        if body.get("produtor_id"):
-            evento["produtor_id"] = body["produtor_id"]
+        evento["produtor_id"] = g.usuario["id"]
         res = sb.table("eventos").insert(evento).execute()
         if not res.data:
             return erro("não foi possível criar o evento", 500)
@@ -257,7 +291,54 @@ def criar_evento():
         return erro(f"falha ao criar evento: {exc}"[:300], 500)
 
 
-# ------------------------------------------------------------ vendas
+@app.route("/api/eventos/<evento_id>", methods=["PUT"])
+@exigir_login("VENDEDOR")
+def editar_evento(evento_id):
+    body = request.get_json(silent=True) or {}
+    try:
+        evento = primeira("eventos", "id", evento_id)
+        if evento is None:
+            return erro("evento não encontrado", 404)
+        if not pode_gerenciar_evento(g.usuario, evento):
+            return erro("só o dono ou a equipe pode editar este evento", 403)
+        mud = {}
+        for campo in ("titulo", "descricao", "data_evento", "local",
+                      "idade_minima", "capacidade_total"):
+            if campo in body:
+                mud[campo] = body[campo]
+        desconhecidos = [c for c in body if c not in mud]
+        if desconhecidos:
+            return erro("campos não editáveis: " + ", ".join(desconhecidos))
+        if "titulo" in mud:
+            mud["titulo"] = str(mud["titulo"]).strip()
+            if not mud["titulo"]:
+                raise ValueError("titulo não pode ficar vazio")
+        if "data_evento" in mud:
+            try:
+                datetime.fromisoformat(str(mud["data_evento"]).replace("Z", "+00:00"))
+            except ValueError:
+                raise ValueError("data_evento inválida (use ISO, ex: 2026-12-15T20:00)")
+        if "idade_minima" in mud:
+            mud["idade_minima"] = max(0, int(mud["idade_minima"]))
+        if "capacidade_total" in mud:
+            cap = mud["capacidade_total"]
+            mud["capacidade_total"] = int(cap) if cap not in (None, "") else None
+        for campo in ("descricao", "local"):
+            if campo in mud:
+                mud[campo] = str(mud[campo] or "").strip() or None
+        if evento.get("produtor_id") is None:
+            mud["produtor_id"] = g.usuario["id"]
+        if not mud:
+            return erro("nada para atualizar", 400)
+        res = sb.table("eventos").update(mud).eq("id", evento["id"]).execute()
+        if not res.data:
+            return erro("não foi possível atualizar o evento", 500)
+        return jsonify(res.data[0])
+    except ValueError as exc:
+        return erro(str(exc))
+    except Exception as exc:
+        return erro(f"falha ao editar evento: {exc}"[:300], 500)
+
 
 @app.route("/api/vendas", methods=["POST"])
 def criar_venda():
@@ -291,7 +372,6 @@ def criar_venda():
             if vend is None or vend.get("role") != "VENDEDOR":
                 return erro("código de vendedor inválido", 404)
             vendedor_id = vend["id"]
-        # baixa de estoque otimista: só confirma se ninguém vendeu no meio
         atual = lote["quantidade_disponivel"]
         if qtd > atual:
             return erro("estoque insuficiente", 409)
@@ -304,7 +384,6 @@ def criar_venda():
             preco_lote = float(lote["preco"])
         except (TypeError, ValueError):
             return erro("lote com preço inválido no banco", 500)
-        # total CONGELADO: mudança futura no preço do lote não afeta a venda
         preco_total = round(qtd * preco_lote, 2)
         res = sb.table("vendas").insert({
             "id": str(uuid.uuid4()),
@@ -368,11 +447,14 @@ def anexar_comprovante(venda_id):
 
 
 @app.route("/api/vendas/<venda_id>/aprovar", methods=["POST"])
+@exigir_login("VENDEDOR")
 def aprovar_venda(venda_id):
     try:
         venda = primeira("vendas", "id", venda_id)
         if venda is None:
             return erro("venda não encontrada", 404)
+        if not pode_gerenciar_venda(g.usuario, venda):
+            return erro("só o vendedor ou a equipe do evento pode aprovar", 403)
         if venda["status"] != "PENDENTE":
             return erro("só vendas PENDENTES podem ser aprovadas", 409)
         if primeira("comprovantes", "venda_id", venda["id"]) is None:
@@ -406,20 +488,22 @@ def aprovar_venda(venda_id):
 
 
 @app.route("/api/vendas/<venda_id>/cancelar", methods=["POST"])
+@exigir_login("VENDEDOR")
 def cancelar_venda(venda_id):
     try:
         venda = primeira("vendas", "id", venda_id)
         if venda is None:
             return erro("venda não encontrada", 404)
+        if not pode_gerenciar_venda(g.usuario, venda):
+            return erro("só o vendedor ou a equipe do evento pode cancelar", 403)
         if venda["status"] in ("CANCELADA", "REPROVADA"):
             return erro("venda já finalizada", 409)
         lote = primeira("lotes", "id", venda["lote_id"])
-        # trava otimista: se outra requisição finalizou no meio, nada muda
         upd = sb.table("vendas").update({"status": "CANCELADA"}
             ).eq("id", venda["id"]).eq("status", venda["status"]).execute()
         if not upd.data:
             return erro("venda já finalizada", 409)
-        if lote is not None:  # devolve o estoque uma única vez
+        if lote is not None:
             sb.table("lotes").update(
                 {"quantidade_disponivel":
                  lote["quantidade_disponivel"] + venda["quantidade"]}
@@ -431,8 +515,6 @@ def cancelar_venda(venda_id):
     except Exception as exc:
         return erro(f"falha ao cancelar venda: {exc}"[:300], 500)
 
-
-# ------------------------------------------------------------ ingressos
 
 @app.route("/api/ingressos")
 def meus_ingressos():
@@ -447,6 +529,7 @@ def meus_ingressos():
 
 
 @app.route("/api/checkin", methods=["POST"])
+@exigir_login("VALIDADOR")
 def checkin():
     body = request.get_json(silent=True) or {}
     qr = (body.get("qr_hash") or "").strip()
@@ -458,7 +541,6 @@ def checkin():
             return erro("ingresso não encontrado", 404)
         if ing["status_acesso"] != "DISPONIVEL":
             return erro("ingresso já utilizado ou cancelado", 409)
-        # trava anti duplo check-in: só atualiza se ainda DISPONIVEL
         ok = sb.table("ingressos").update(
             {"status_acesso": "UTILIZADO", "data_checkin": agora_iso()}
         ).eq("id", ing["id"]).eq("status_acesso", "DISPONIVEL").execute()
@@ -469,11 +551,8 @@ def checkin():
         return erro(f"falha no check-in: {exc}"[:300], 500)
 
 
-# ------------------------------------------------------------ login
-
 @app.route("/api/auth/login", methods=["POST"])
 def login():
-    """Login simples (sem JWT): confere e-mail + senha e devolve o perfil."""
     body = request.get_json(silent=True) or {}
     try:
         exigir(body, "email", "senha")
@@ -482,15 +561,168 @@ def login():
             return erro("e-mail ou senha inválidos", 401)
         if not check_password_hash(user["senha_hash"], body["senha"]):
             return erro("e-mail ou senha inválidos", 401)
-        return jsonify({"id": user["id"], "nome": user["nome"],
-                        "email": user["email"], "role": user["role"]})
+        return jsonify({"token": gerar_token(user), "id": user["id"],
+                        "nome": user["nome"], "email": user["email"],
+                        "role": user["role"]})
     except ValueError as exc:
         return erro(str(exc))
     except Exception as exc:
         return erro(f"falha no login: {exc}"[:300], 500)
 
 
+@app.route("/api/admin/usuarios", methods=["POST"])
+@exigir_login("ADMIN")
+def admin_criar_usuario():
+    body = request.get_json(silent=True) or {}
+    try:
+        exigir(body, "nome", "email", "cpf", "senha")
+        role = str(body.get("role") or "VENDEDOR").strip().upper()
+        if role not in ("VENDEDOR", "VALIDADOR"):
+            return erro("role precisa ser VENDEDOR ou VALIDADOR")
+        email = body["email"].strip().lower()
+        cpf = body["cpf"].strip()
+        if not email_valido(email):
+            raise ValueError("e-mail inválido")
+        if len(body["senha"]) < 4:
+            raise ValueError("senha precisa de ao menos 4 caracteres")
+        if primeira("users", "email", email) is not None:
+            return erro("e-mail já cadastrado", 409)
+        if primeira("users", "cpf", cpf) is not None:
+            return erro("CPF já cadastrado", 409)
+        novo = {
+            "id": str(uuid.uuid4()),
+            "created_at": agora_iso(),
+            "nome": str(body["nome"]).strip(),
+            "email": email,
+            "cpf": cpf,
+            "senha_hash": generate_password_hash(body["senha"]),
+            "role": role,
+            "perfil_enum": role,
+            "ativo": True,
+        }
+        if role == "VENDEDOR":
+            exigir(body, "codigo_vendedor")
+            codigo = str(body["codigo_vendedor"]).strip()
+            if primeira("users", "codigo_vendedor", codigo) is not None:
+                return erro("código de vendedor já cadastrado", 409)
+            try:
+                comissao = float(body.get("comissao", 0.10))
+            except (TypeError, ValueError):
+                raise ValueError("comissao inválida (use 0 a 1)")
+            if not 0 <= comissao <= 1:
+                raise ValueError("comissao precisa estar entre 0 e 1")
+            novo["codigo_vendedor"] = codigo
+            novo["comissao"] = comissao
+            empresa = str(body.get("empresa") or "").strip()
+            if empresa:
+                novo["empresa"] = empresa
+        res = sb.table("users").insert(novo).execute()
+        if not res.data:
+            return erro("não foi possível criar o usuário", 500)
+        return jsonify(publico(res.data[0])), 201
+    except ValueError as exc:
+        return erro(str(exc))
+    except Exception as exc:
+        msg = str(exc).lower()
+        if "duplicate" in msg or "unique" in msg:
+            return erro("e-mail, CPF ou código já cadastrado", 409)
+        return erro(f"falha ao criar usuário: {exc}"[:300], 500)
+
+
+@app.route("/api/admin/usuarios")
+@exigir_login("ADMIN")
+def admin_listar_usuarios():
+    role = (request.args.get("role") or "").strip().upper()
+    if role and role not in ("ADMIN", "VENDEDOR", "COMPRADOR", "VALIDADOR"):
+        return erro("role inválida (?role=ADMIN|VENDEDOR|COMPRADOR|VALIDADOR)")
+    try:
+        q = sb.table("users").select(
+            "id,nome,email,cpf,role,ativo,codigo_vendedor,comissao,"
+            "empresa,data_nascimento,created_at")
+        if role:
+            q = q.eq("role", role)
+        return jsonify(q.execute().data or [])
+    except Exception as exc:
+        return erro(f"falha ao listar usuários: {exc}"[:300], 500)
+
+
+@app.route("/api/admin/usuarios/<uid>", methods=["PATCH"])
+@exigir_login("ADMIN")
+def admin_editar_usuario(uid):
+    body = request.get_json(silent=True) or {}
+    try:
+        alvo = primeira("users", "id", uid)
+        if alvo is None:
+            return erro("usuário não encontrado", 404)
+        if alvo["role"] == "ADMIN":
+            return erro("o ADMIN só muda pelo banco (é login único)", 403)
+        mud = {}
+        for campo in ("nome", "codigo_vendedor", "comissao", "empresa", "ativo"):
+            if campo in body:
+                mud[campo] = body[campo]
+        desconhecidos = [c for c in body if c not in mud]
+        if desconhecidos:
+            return erro("campos não editáveis: " + ", ".join(desconhecidos))
+        if "nome" in mud:
+            mud["nome"] = str(mud["nome"]).strip()
+            if not mud["nome"]:
+                raise ValueError("nome não pode ficar vazio")
+        if "codigo_vendedor" in mud:
+            mud["codigo_vendedor"] = str(mud["codigo_vendedor"]).strip()
+            if not mud["codigo_vendedor"]:
+                raise ValueError("codigo_vendedor não pode ficar vazio")
+        if "comissao" in mud:
+            try:
+                mud["comissao"] = float(mud["comissao"])
+            except (TypeError, ValueError):
+                raise ValueError("comissao inválida (use 0 a 1)")
+            if not 0 <= mud["comissao"] <= 1:
+                raise ValueError("comissao precisa estar entre 0 e 1")
+        if "empresa" in mud:
+            mud["empresa"] = str(mud["empresa"] or "").strip() or None
+        if "ativo" in mud:
+            if not isinstance(mud["ativo"], bool):
+                raise ValueError("ativo precisa ser true ou false")
+        if not mud:
+            return erro("nada para atualizar", 400)
+        res = sb.table("users").update(mud).eq("id", alvo["id"]).execute()
+        if not res.data:
+            return erro("não foi possível atualizar o usuário", 500)
+        return jsonify(publico(res.data[0]))
+    except ValueError as exc:
+        return erro(str(exc))
+    except Exception as exc:
+        msg = str(exc).lower()
+        if "duplicate" in msg or "unique" in msg:
+            return erro("código de vendedor já cadastrado", 409)
+        return erro(f"falha ao editar usuário: {exc}"[:300], 500)
+
+
+@app.route("/api/admin/usuarios/<uid>/senha", methods=["POST"])
+@exigir_login("ADMIN")
+def admin_reset_senha(uid):
+    body = request.get_json(silent=True) or {}
+    try:
+        exigir(body, "senha")
+        if len(body["senha"]) < 4:
+            raise ValueError("senha precisa de ao menos 4 caracteres")
+        alvo = primeira("users", "id", uid)
+        if alvo is None:
+            return erro("usuário não encontrado", 404)
+        if alvo["role"] == "ADMIN":
+            return erro("o ADMIN só muda pelo banco (é login único)", 403)
+        res = sb.table("users").update(
+            {"senha_hash": generate_password_hash(body["senha"])}
+        ).eq("id", alvo["id"]).execute()
+        if not res.data:
+            return erro("não foi possível redefinir a senha", 500)
+        return jsonify(publico(res.data[0]))
+    except ValueError as exc:
+        return erro(str(exc))
+    except Exception as exc:
+        return erro(f"falha ao redefinir senha: {exc}"[:300], 500)
+
+
 if __name__ == "__main__":
-    # debug=True é para rodar local na apresentação; em produção use FLASK_DEBUG=0
     debug = os.getenv("FLASK_DEBUG", "1") == "1"
     app.run(host="127.0.0.1", port=5000, debug=debug)
