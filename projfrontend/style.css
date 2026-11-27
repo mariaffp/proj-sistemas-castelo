@@ -261,3 +261,152 @@ body {
     border: 2px dashed #000;
     text-align: center;
 }
+
+@media (max-width: 1024px) {
+    .conteudo-principal {
+        flex-direction: column;
+    }
+
+    .lateral {
+        width: auto;
+    }
+
+    .lista-eventos {
+        justify-content: center;
+    }
+
+    .secao {
+        margin: 15px;
+    }
+
+    .barra-pontilhada {
+        margin: 20px;
+    }
+}
+
+@media (max-width: 760px) {
+    .topo {
+        flex-direction: column;
+        gap: 15px;
+        padding: 15px;
+        text-align: center;
+    }
+
+    .logo img {
+        height: 45px;
+    }
+
+    .links {
+        gap: 10px;
+    }
+
+    .botao {
+        padding: 8px 18px;
+        font-size: 14px;
+    }
+
+    .banner {
+        width: 100%;
+        box-sizing: border-box;
+        border-radius: 30px;
+    }
+
+    .foto-banner {
+        border-radius: 20px;
+    }
+
+    .foto-banner img {
+        height: 140px;
+    }
+
+    .seta {
+        font-size: 28px;
+        padding: 0 10px;
+    }
+
+    .conteudo-principal {
+        padding: 15px;
+    }
+
+    .cartao {
+        width: 100%;
+        max-width: 300px;
+    }
+
+    .secao {
+        margin: 10px;
+        padding: 15px;
+    }
+
+    .tabela-lotes th,
+    .tabela-lotes td {
+        padding: 6px;
+        font-size: 14px;
+    }
+
+    .foto-evento {
+        height: 180px;
+    }
+}
+
+@media (max-width: 480px) {
+    .topo {
+        padding: 10px;
+    }
+
+    .logo img {
+        height: 38px;
+    }
+
+    .botao {
+        padding: 8px 14px;
+        font-size: 13px;
+    }
+
+    .banner {
+        border-radius: 20px;
+        padding: 8px;
+    }
+
+    .foto-banner img {
+        height: 110px;
+    }
+
+    .seta {
+        font-size: 22px;
+        padding: 0 6px;
+    }
+
+    .barra-pontilhada {
+        margin: 15px 10px;
+    }
+
+    .conteudo-principal {
+        padding: 10px;
+    }
+
+    .secao {
+        margin: 8px;
+        padding: 12px;
+    }
+
+    .tabela-lotes th,
+    .tabela-lotes td {
+        padding: 4px;
+        font-size: 12px;
+    }
+
+    .tabela-lotes .botao {
+        padding: 6px 10px;
+        font-size: 12px;
+    }
+
+    .foto-evento {
+        height: 150px;
+    }
+
+    .qr {
+        width: 100px;
+        height: 100px;
+    }
+}
