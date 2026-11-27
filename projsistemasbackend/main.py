@@ -7,7 +7,7 @@ from comprador import Comprador
 from comprovante import Comprovante
 from porteiro import Porteiro
 
-
+# o main já não é mais válido para esse projeto: os gatilhos para as funções e etc tem que vir do front para o backend, os gatilhos vem do frontend, dos botos e etc
 def main() -> None:
     eu = Administrador("Dona", "mariaf@ingressso.com", "000.000.000-00", "admin123")
     vendedor = eu.cadastrar_vendedor(
