@@ -11,7 +11,7 @@ Sistema acadêmico para produtoras independentes venderem ingressos sem taxas ab
 ## Tecnologias
 
 - Backend: Python 3.10+, Flask, cliente `supabase`, `python-dotenv` ([requirements.txt](requirements.txt))
-- Frontend: HTML + CSS puros (sem JS)
+- Frontend: HTML + CSS + `script.js` (fetch à API, sem framework)
 - Banco: Supabase (Postgres) — schema em [projsistemasbackend/schema.sql](projsistemasbackend/schema.sql)
 
 ## Estrutura
@@ -27,6 +27,7 @@ Projetao/
 │   ├── compra.html                  # formulário de compra
 │   ├── conta.html                   # perfil + meus ingressos
 │   ├── style.css
+│   ├── script.js                    # fetch da API (vitrine, compra, login, admin, portaria)
 │   └── assets/
 └── projsistemasbackend/             # backend Flask + modelo
     ├── api.py                       # API Flask (serve o front + /api/*)
@@ -70,7 +71,7 @@ Tabelas: `users`, `eventos`, `lotes`, `vendas`, `comprovantes`, `ingressos`. Din
 
 Regras decididas com a aluna — não reintroduzir:
 
-- **JS no frontend**: nada de `app.js`; o frontend é estático e pertence à aluna.
+- **JS além do combinado**: o único JS é o `script.js` (fetch simples à API, sem bibliotecas); o resto do frontend segue estático e pertence à aluna.
 - **Preço em centavos**: o schema usa float8 em reais (`preco`, `preco_total`, `valor_total`).
 - **FastAPI/uvicorn**: o professor pediu Flask.
 - **JWT/sessões complexas**: login simples (`POST /api/auth/login`).
@@ -102,6 +103,11 @@ _Convenção: este daily é atualizado a cada conversa/prompt._
 - **13/11/2026 — Compra via perfil**: compra não pede mais nome/CPF/e-mail/nascimento (usa a conta, mostra "Comprando como"); seção de conta removida da landing (só em `conta.html`); ajuda aponta para a conta.
 - **13/11/2026 — Landing enxuta**: seções de detalhe e compra removidas do `index.html` (conteúdo vive em `evento.html` e `compra.html`); landing ficou só com banner, eventos, sobre e ajuda.
 - **13/11/2026 — Integração front-back**: explicado o mapa página→endpoint (`fetch` em `/api/*`); gaps achados: sem endpoint de perfil/alterar e-mail, sem tela de comprovante Pix, `admin.html`/`portaria.html` só placeholders; regra sem-JS liberada pelos comentários da aluna.
+- **27/11/2026 — Responsivo**: só `@media (max-width)` no `style.css` (1024px, 768px, 480px): topo empilha, lateral vira bloco cheio, cartões centralizam, banner/setas/fontes reduzem; nenhuma regra desktop alterada.
+- **27/11/2026 — Integração**: criado `script.js` (vitrine, detalhe `?id=`, compra em 2 passos, login com token em sessionStorage, ingressos por e-mail, painel do vendedor, admin e portaria); HTMLs ganharam `data-pagina`, ids e formulários; API ganhou `GET /api/vendas` (VENDEDOR); form de ajuda não envia mais para `/enviar-dados` (rota inexistente); regra "sem JS" atualizada; perfil/troca de e-mail do comprador ficou de fora (sem endpoint).
+- **27/11/2026 — Erro fetch**: "erro ao carregar eventos" era a API fora do ar (comando rodado dentro de `projsistemasbackend/` dobrou o caminho) + risco de abrir o HTML como arquivo; `chamarApi` agora avisa para rodar a API e abrir via `http://127.0.0.1:5000`.
+- **27/11/2026 — Login 401**: diagnosticado "e-mail ou senha inválidos" para usuário criado no Supabase (causas prováveis: senha em texto puro no `senha_hash`, usuário no Authentication em vez da tabela `users`, e-mail com maiúscula, projeto errado no `.env`, `ativo` falso, chave anon com RLS); sem mudança de código.
+- **27/11/2026 — Commit**: orientado commit em 2 partes (responsivo + integração); `main.py` aparece modificado sem ter sido tocado nesta sessão, a revisar antes de incluir; `.env` segue fora do git.
 
 ## Documentação adicional
 

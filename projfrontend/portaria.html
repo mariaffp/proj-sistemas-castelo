@@ -1,1 +1,57 @@
 <!-- tela de adiministração da portaria(para dar entrada nos qr codes dos ingressos das pessoas na portaria do evento)-->
+ <!-- aqui ficaria a tela de administração do site-->
+
+<!-- tela de portaria fica num botão na CONTA apenas de perfis do tipo "Portaria de tal evento"-->
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADM - Flima</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body data-pagina="portaria">
+
+    <header class="topo">
+        <div class="logo">
+            <img src="assets/logo.png" alt="Logo Flima">
+        </div>
+        <nav class="links">
+            <a href="index.html" class="botao">Início</a>
+            <a href="index.html#eventos" class="botao">Eventos</a>
+            <a href="conta.html" class="conta">Minha Conta</a>
+        </nav>
+    </header>
+
+    <div class="divisoria">
+        <span class="linha"></span>
+        <span class="icone">❖</span>
+        <span class="linha"></span>
+    </div>
+
+    <section class="secao">
+        <h2 class="titulo-secao">PÁGINA DA PORTARIA</h2>
+        <p id="aviso-portaria" style="display:none"></p>
+        <div id="conteudo-portaria">
+            <form class="formulario" id="form-checkin">
+                <label class="campo">QR do ingresso:
+                    <input type="text" id="campo-qr" required>
+                </label>
+                <button type="submit" class="botao">Validar entrada</button>
+            </form>
+            <p id="resultado-checkin"></p>
+            <p id="retorno-portaria" style="display:none"></p>
+        </div>
+    </section>
+
+    <footer class="rodape">
+        <p>Flima Ingressos - projeto acadêmico (Flask + Supabase). Abra via http://127.0.0.1:5000</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

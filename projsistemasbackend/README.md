@@ -158,7 +158,7 @@ Vendedor pode sim cadastrar e editar os eventos que ele fez, ou então da equipe
 * README raiz criado com contexto, "não fazer" e daily (atualizado a cada conversa).
 * Seção da API removida do frontend a pedido (página só com layout; endpoints seguem documentados aqui).
 
-**Endpoints:** `GET /api/health`, `GET/POST /api/eventos`, `PUT /api/eventos/<id>`, `POST /api/vendas`, `POST /api/vendas/<id>/comprovante`, `POST /api/vendas/<id>/aprovar`, `POST /api/vendas/<id>/cancelar`, `GET /api/ingressos?email=`, `POST /api/checkin`, `POST /api/auth/login` (devolve token), `GET/POST /api/admin/usuarios`, `PATCH /api/admin/usuarios/<id>`, `POST /api/admin/usuarios/<id>/senha`. Rotas protegidas exigem `Authorization: Bearer <token>` (VENDEDOR: eventos/aprovar/cancelar; VALIDADOR: check-in; ADMIN: gerenciar usuários).
+**Endpoints:** `GET /api/health`, `GET/POST /api/eventos`, `PUT /api/eventos/<id>`, `POST /api/vendas`, `GET /api/vendas`, `POST /api/vendas/<id>/comprovante`, `POST /api/vendas/<id>/aprovar`, `POST /api/vendas/<id>/cancelar`, `GET /api/ingressos?email=`, `POST /api/checkin`, `POST /api/auth/login` (devolve token), `GET/POST /api/admin/usuarios`, `PATCH /api/admin/usuarios/<id>`, `POST /api/admin/usuarios/<id>/senha`. Rotas protegidas exigem `Authorization: Bearer <token>` (VENDEDOR: eventos/vendas/aprovar/cancelar; VALIDADOR: check-in; ADMIN: gerenciar usuários).
 
 **Gerar hash de senha p/ seed de admin/vendedor:**
 `python -c "from werkzeug.security import generate_password_hash; print(generate_password_hash('sua-senha'))"`
@@ -182,3 +182,9 @@ alter table users add column if not exists empresa text;
 create unique index if not exists users_single_admin on users (role)
   where (role = 'ADMIN');
 ```
+
+# Para rodar(já integrado):
+
+- cd "C:\TI-3 MODULO NOITE\Projetao"
+- .venv\Scripts\activate
+- python projsistemasbackend\api.py

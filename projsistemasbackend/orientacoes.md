@@ -30,7 +30,7 @@ python projsistemasbackend\api.py
 abra http://127.0.0.1:5000
 ```
 
-- O Flask serve o frontend (pasta `projfrontend/`) e os endpoints `/api/*`.
+- O Flask serve o frontend (pasta `projfrontend/`) e os endpoints `/api/*`. O `script.js` (fetch da API) é servido junto, sem rota própria.
 - Config vai no `.env` (ao lado do `api.py` ou na raiz): `SUPABASE_URL`,
   `SUPABASE_KEY` e `QR_SECRET`. Opcional: `AUTH_SECRET` (segredo do token;
   sem ele, usa o `QR_SECRET`). Sem os obrigatórios, a API nem sobe.
@@ -93,7 +93,7 @@ create unique index if not exists users_single_admin on users (role)
 - `POST /api/auth/login` com e-mail + senha devolve `token` + perfil.
 - Rotas abertas: `/`, `/api/health`, `GET /api/eventos`,
   `POST /api/vendas`, comprovante, `GET /api/ingressos?email=`.
-- Rotas `VENDEDOR`: criar/editar eventos, aprovar/cancelar vendas.
+- Rotas `VENDEDOR`: criar/editar eventos, listar vendas, aprovar/cancelar vendas.
 - Rota `VALIDADOR` (porteiro): check-in.
 - Rotas `ADMIN`: gerenciar usuários (`/api/admin/usuarios`).
 - Sem token: 401; perfil errado ou dono diferente: 403.
@@ -127,6 +127,9 @@ create unique index if not exists users_single_admin on users (role)
 - `POST /api/vendas/<id>/cancelar` — **VENDEDOR** (dono ou equipe). Trava
   otimista no status, devolve o estoque uma única vez e marca os
   ingressos da venda como `CANCELADO`.
+- `GET /api/vendas[?status=][?evento_id=]` — **VENDEDOR** (só eventos
+  dele ou da equipe). Já vem com título do evento, lote, comprador e
+  comprovante para a tela de aprovação.
 - `GET /api/ingressos?email=` — aberta. Lista ingressos do titular
   (e-mail válido obrigatório).
 - `POST /api/checkin` — **VALIDADOR** (porteiro). Valida pelo `qr_hash`;

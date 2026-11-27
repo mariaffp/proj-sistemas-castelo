@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="style.css">
 </head>
 
-<body>
+<body data-pagina="evento">
 
     <header class="topo">
         <div class="logo">
@@ -28,13 +28,13 @@
     </div>
 
     <section class="secao">
-        <h2 class="titulo-secao">Show de Rock</h2>
+        <h2 class="titulo-secao" id="titulo-evento">Show de Rock</h2>
         <img class="foto-evento" src="assets/show2.JPG" alt="Show ao vivo">
-        <p><b>Data:</b> 15/01/2027 às 20h</p>
-        <p><b>Local:</b> Praça de Belo Horizonte</p>
-        <p><b>Descrição:</b> Uma noite de música ao vivo com bandas de rock locais.</p>
-        <p><b>Idade mínima:</b> 16 anos</p>
-
+        <p><b>Data:</b> <span id="data-evento">15/01/2027 às 20h</span></p>
+        <p><b>Local:</b> <span id="local-evento">Praça de Belo Horizonte</span></p>
+        <p><b>Descrição:</b> <span id="descricao-evento">Uma noite de música ao vivo com bandas de rock locais.</span></p>
+        <p><b>Idade mínima:</b> <span id="idade-evento">16 anos</span></p>
+        <p id="retorno-evento" style="display:none"></p>
         <h3>Lotes disponíveis</h3>
         <table class="tabela-lotes">
             <tr>
@@ -43,6 +43,7 @@
                 <th>Disponíveis</th>
                 <th></th>
             </tr>
+            <tbody id="corpo-lotes">
             <tr>
                 <td>1º lote</td>
                 <td>R$ 50,00</td>
@@ -55,6 +56,7 @@
                 <td>200</td>
                 <td><a href="compra.html" class="botao">Comprar</a></td>
             </tr>
+            </tbody>
         </table>
 
         <p><a href="index.html#eventos" class="botao">Voltar aos eventos</a></p>
@@ -64,6 +66,7 @@
         <p>Flima Ingressos - projeto acadêmico (Flask + Supabase). Abra via http://127.0.0.1:5000</p>
     </footer>
 
+    <script src="script.js"></script>
 </body>
 
 </html>

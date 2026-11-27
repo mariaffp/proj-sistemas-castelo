@@ -1,1 +1,119 @@
 <!-- aqui ficaria a tela de administração do site-->
+
+<!-- o que o admin irá fazer: cadastrar vendedor(deve poder ver os vendedores ativos talvez?),bloquear vendedor,desbloquear vendedor,ajustar comissao, redefinir senha para algum  -->
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADM - Flima</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body data-pagina="admin">
+
+    <header class="topo">
+        <div class="logo">
+            <img src="assets/logo.png" alt="Logo Flima">
+        </div>
+        <nav class="links">
+            <a href="index.html" class="botao">Início</a>
+            <a href="index.html#eventos" class="botao">Eventos</a>
+            <a href="conta.html" class="conta">Minha Conta</a>
+        </nav>
+    </header>
+
+    <div class="divisoria">
+        <span class="linha"></span>
+        <span class="icone">❖</span>
+        <span class="linha"></span>
+    </div>
+
+    <section class="secao">
+        <h2 class="titulo-secao">PÁGINA DE ADMINISTRADOR</h2>
+        <p id="aviso-admin" style="display:none"></p>
+        <div id="conteudo-admin">
+            <p id="retorno-admin" style="display:none"></p>
+            <h3>Usuários</h3>
+            <label class="campo">Mostrar:
+                <select id="filtro-role">
+                    <option value="VENDEDOR">Vendedores</option>
+                    <option value="VALIDADOR">Portaria</option>
+                </select>
+            </label>
+            <table class="tabela-lotes">
+                <tr>
+                    <th>Nome</th>
+                    <th>E-mail</th>
+                    <th>Código</th>
+                    <th>Comissão</th>
+                    <th>Empresa</th>
+                    <th>Ativo</th>
+                    <th></th>
+                </tr>
+                <tbody id="corpo-usuarios"></tbody>
+            </table>
+            <h3>Cadastrar vendedor ou portaria</h3>
+            <form class="formulario" id="form-criar">
+                <label class="campo">Nome:
+                    <input type="text" id="novo-nome" required>
+                </label>
+                <label class="campo">E-mail:
+                    <input type="email" id="novo-email" required>
+                </label>
+                <label class="campo">CPF:
+                    <input type="text" id="novo-cpf" required>
+                </label>
+                <label class="campo">Senha:
+                    <input type="password" id="nova-senha" required>
+                </label>
+                <label class="campo">Perfil:
+                    <select id="novo-role">
+                        <option value="VENDEDOR">Vendedor</option>
+                        <option value="VALIDADOR">Portaria</option>
+                    </select>
+                </label>
+                <label class="campo">Código do vendedor (só vendedor):
+                    <input type="text" id="novo-codigo">
+                </label>
+                <label class="campo">Comissão 0 a 1 (só vendedor):
+                    <input type="number" id="nova-comissao" step="0.01" min="0" max="1">
+                </label>
+                <label class="campo">Empresa (opcional):
+                    <input type="text" id="nova-empresa">
+                </label>
+                <button type="submit" class="botao">Cadastrar</button>
+            </form>
+            <h3>Ajustar comissão</h3>
+            <form class="formulario" id="form-comissao">
+                <label class="campo">Usuário:
+                    <select id="selecao-comissao"></select>
+                </label>
+                <label class="campo">Nova comissão (0 a 1):
+                    <input type="number" id="valor-comissao" step="0.01" min="0" max="1" required>
+                </label>
+                <button type="submit" class="botao">Salvar comissão</button>
+            </form>
+            <h3>Redefinir senha</h3>
+            <form class="formulario" id="form-senha">
+                <label class="campo">Usuário:
+                    <select id="selecao-senha"></select>
+                </label>
+                <label class="campo">Nova senha:
+                    <input type="password" id="valor-senha" required>
+                </label>
+                <button type="submit" class="botao">Redefinir senha</button>
+            </form>
+        </div>
+    </section>
+
+    <footer class="rodape">
+        <p>Flima Ingressos - projeto acadêmico (Flask + Supabase). Abra via http://127.0.0.1:5000</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

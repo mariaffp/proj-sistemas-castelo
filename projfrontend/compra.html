@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="style.css">
 </head>
 
-<body>
+<body data-pagina="compra">
 
     <header class="topo">
         <div class="logo">
@@ -29,24 +29,48 @@
 
     <section class="secao">
         <h2 class="titulo-secao">Comprar ingresso</h2>
-        <p><b>Evento:</b> Show de Rock - 1º lote - R$ 50,00</p>
+        <p id="resumo-compra"><b>Evento:</b> carregando...</p>
         <p>Como funciona: 1) escolha o lote, 2) pague via Pix, 3) receba seu QR Code.</p>
-        <p>Comprando como: <b>Maria Fernanda</b> (maria@email.com)</p>
-        <form class="formulario">
+        <p id="retorno-compra" style="display:none"></p>
+        <form class="formulario" id="form-compra">
             <label class="campo">Lote:
-                <select name="lote">
-                    <option>1º lote - R$ 50,00</option>
-                    <option>2º lote - R$ 70,00</option>
+                <select name="lote" id="selecao-lote">
+                    <option>carregando...</option>
                 </select>
             </label>
+            <label class="campo">Nome:
+                <input type="text" name="nome" id="campo-nome" required>
+            </label>
+            <label class="campo">CPF:
+                <input type="text" name="cpf" id="campo-cpf" required>
+            </label>
+            <label class="campo">E-mail:
+                <input type="email" name="email" id="campo-email" required>
+            </label>
+            <label class="campo">Nascimento:
+                <input type="date" name="nascimento" id="campo-nascimento" required>
+            </label>
             <label class="campo">Quantidade:
-                <input type="number" name="quantidade" value="1" min="1">
+                <input type="number" name="quantidade" id="campo-quantidade" value="1" min="1">
             </label>
             <label class="campo">Código do vendedor (opcional):
-                <input type="text" name="codigo">
+                <input type="text" name="codigo" id="campo-codigo">
             </label>
             <button type="submit" class="botao">Confirmar compra</button>
         </form>
+        <div id="passo-comprovante" style="display:none">
+            <h3>Anexar comprovante Pix</h3>
+            <p id="resumo-venda"></p>
+            <form class="formulario" id="form-comprovante">
+                <label class="campo">Id do Pix:
+                    <input type="text" name="pix" id="campo-pix" required>
+                </label>
+                <label class="campo">Valor pago:
+                    <input type="number" name="valor" id="campo-valor" step="0.01" min="0" required>
+                </label>
+                <button type="submit" class="botao">Anexar comprovante</button>
+            </form>
+        </div>
         <p><a href="evento.html" class="botao">Voltar ao evento</a></p>
     </section>
 
@@ -54,6 +78,7 @@
         <p>Flima Ingressos - projeto acadêmico (Flask + Supabase). Abra via http://127.0.0.1:5000</p>
     </footer>
 
+    <script src="script.js"></script>
 </body>
 
 </html>

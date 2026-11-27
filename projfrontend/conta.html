@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="style.css">
 </head>
 
-<body>
+<body data-pagina="conta">
 
     <header class="topo">
         <div class="logo">
@@ -28,33 +28,62 @@
     </div>
 
     <section class="secao">
+        <h2 class="titulo-secao">Entrar</h2>
+        <form class="formulario" id="form-login">
+            <label class="campo">E-mail:
+                <input type="email" name="email" id="login-email" required>
+            </label>
+            <label class="campo">Senha:
+                <input type="password" name="senha" id="login-senha" required>
+            </label>
+            <button type="submit" class="botao">Entrar</button>
+        </form>
+        <div id="area-logada" style="display:none">
+            <p id="ola-usuario"></p>
+            <div id="botoes-perfil"></div>
+            <p><button type="button" class="botao" id="botao-sair">Sair</button></p>
+        </div>
+        <p id="retorno-login" style="display:none"></p>
+    </section>
+
+    <section class="secao">
         <h2 class="titulo-secao">Meu perfil</h2>
-        <p><b>Nome:</b> Maria Fernanda</p>
-        <p><b>CPF:</b> 123.456.789-00</p>
-        <p><b>E-mail:</b> maria@email.com</p>
-        <p><b>Nascimento:</b> 10/05/2000</p>
-        <!--fetch para pegar os dados do perfil e tipo de perfil e tem que ter alguma forma de mudar o email né-->
+        <p id="perfil-conteudo">Busque seus ingressos pelo e-mail abaixo para ver os dados do titular.</p>
     </section>
 
     <section class="secao">
         <h2 class="titulo-secao">Meus ingressos</h2>
-        <div class="ingresso">
-            <p><b>Show de Rock</b> - 1º lote</p>
-            <div class="qr">QR Code</div>
-            <p>Status: DISPONIVEL</p>
-        </div>
-        <div class="ingresso">
-            <p><b>Noite de Teatro</b> - 2º lote</p>
-            <div class="qr">QR Code</div>
-            <p>Status: DISPONIVEL</p>
-            <!-- aqui tem que ter um fetch de ingressos comprador também-->
-        </div>
+        <form class="formulario" id="form-ingressos">
+            <label class="campo">E-mail da compra:
+                <input type="email" name="email" id="busca-email" required>
+            </label>
+            <button type="submit" class="botao">Buscar ingressos</button>
+        </form>
+        <p id="retorno-ingressos" style="display:none"></p>
+        <div id="lista-ingressos"></div>
+    </section>
+
+    <section class="secao" id="secao-vendedor" style="display:none">
+        <h2 class="titulo-secao">Vendas a aprovar</h2>
+        <p id="retorno-vendedor" style="display:none"></p>
+        <table class="tabela-lotes">
+            <tr>
+                <th>Evento</th>
+                <th>Lote</th>
+                <th>Qtd</th>
+                <th>Total</th>
+                <th>Comprador</th>
+                <th></th>
+            </tr>
+            <tbody id="corpo-vendas"></tbody>
+        </table>
     </section>
 
     <footer class="rodape">
         <p>Flima Ingressos - projeto acadêmico (Flask + Supabase). Abra via http://127.0.0.1:5000</p>
     </footer>
 
+    <script src="script.js"></script>
 </body>
 
 </html>

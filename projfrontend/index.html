@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="style.css">
 </head>
 
-<body>
+<body data-pagina="index">
 
     <header class="topo">
         <div class="logo">
@@ -50,7 +50,7 @@
             </p>
         </aside>
 
-        <div class="lista-eventos">
+        <div class="lista-eventos" id="lista-eventos">
             <div class="cartao">
                 <div class="cartao-giro">
                     <div class="cartao-frente">
@@ -81,6 +81,7 @@
                 </div>
             </div>
         </div>
+        <p id="retorno-eventos" style="display:none"></p>
     </main>
 
     <div class="barra-pontilhada"></div>
@@ -97,7 +98,7 @@
         <p><b>Perdi meu QR Code?</b> Vá em <a href="conta.html">Minha Conta</a> para ver seu perfil e ingressos.</p>
         <p><b>Tem mais perguntas? Por favor, preencher:</b></p>
         <div>
-            <form action="/enviar-dados" method="POST">
+            <form id="form-ajuda">
                 <label for="nome">Pergunta:</label>
                 <input type="text" id="pergunta" name="pergunta" required>
                 
@@ -105,14 +106,16 @@
                 <input type="email" id="email" name="email" required>
                 
                 <button type="submit">Enviar</button>
+                <p id="retorno-ajuda" style="display:none"></p>
             </form>
         </div>
     </section>
 
     <footer class="rodape">
-        <p>Flima Ingressos - projeto acadêmico (Flask + Supabase). Abra via http://127.0.0.1:5000</p>
+        <p>Flima Ingressos - projeto acadêmico (Flask + Supabase). Projeto feito com o intuito de ter uma opção de eventos sem taxas e com melhor gerenciamento. Abra via http://127.0.0.1:5000</p>
     </footer>
 
+    <script src="script.js"></script>
 </body>
 
 </html>

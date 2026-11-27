@@ -516,6 +516,47 @@ def cancelar_venda(venda_id):
         return erro(f"falha ao cancelar venda: {exc}"[:300], 500)
 
 
+@app.route("/api/vendas")
+@exigir_login("VENDEDOR")
+def listar_vendas():
+    status = (request.args.get("status") or "").strip().upper()
+    evento_id = (request.args.get("evento_id") or "").strip()
+    if status and status not in ("PENDENTE", "APROVADA", "REPROVADA", "CANCELADA"):
+        return erro("status inválido (?status=PENDENTE|APROVADA|REPROVADA|CANCELADA)")
+    if evento_id and not UUID_RE.match(evento_id):
+        return erro("evento_id inválido")
+    try:
+        q = sb.table("vendas").select("*")
+        if status:
+            q = q.eq("status", status)
+        if evento_id:
+            q = q.eq("evento_id", evento_id)
+        vendas = q.execute().data or []
+        saida = []
+        for venda in vendas:
+            if not pode_gerenciar_venda(g.usuario, venda):
+                continue
+            lote = primeira("lotes", "id", venda["lote_id"])
+            evento = primeira("eventos", "id", venda["evento_id"])
+            comprador = primeira("users", "id", venda["comprador_id"])
+            comp = primeira("comprovantes", "venda_id", venda["id"])
+            item = dict(venda)
+            item["evento_titulo"] = (evento or {}).get("titulo")
+            item["lote_nome"] = (lote or {}).get("nome")
+            item["comprador_nome"] = (comprador or {}).get("nome")
+            item["comprador_email"] = (comprador or {}).get("email")
+            item["comprovante"] = None if comp is None else {
+                "id_pix": comp["id_pix"],
+                "valor_total": comp["valor_total"],
+                "data_pagamento": comp["data_pagamento"],
+                "status": comp["status"],
+            }
+            saida.append(item)
+        return jsonify(saida)
+    except Exception as exc:
+        return erro(f"falha ao listar vendas: {exc}"[:300], 500)
+
+
 @app.route("/api/ingressos")
 def meus_ingressos():
     email = (request.args.get("email") or "").strip().lower()
