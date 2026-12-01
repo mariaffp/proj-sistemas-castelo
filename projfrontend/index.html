@@ -33,7 +33,7 @@
         <div class="banner">
             <button class="seta esquerda">&larr;</button>
             <div class="foto-banner">
-                <img src="assets/show.JPG" alt="Banner Eventos">
+                <img id="img-banner" src="assets/show.JPG" alt="Banner Eventos">
             </div>
             <button class="seta direita">&rarr;</button>
         </div>
@@ -51,35 +51,7 @@
         </aside>
 
         <div class="lista-eventos" id="lista-eventos">
-            <div class="cartao">
-                <div class="cartao-giro">
-                    <div class="cartao-frente">
-                        <img src="assets/teatro.JPG" alt="Peça de teatro">
-                        <h3>Noite de Teatro</h3>
-                        <p>20/12/2026</p>
-                        <a href="evento.html" class="botao">Ver detalhes</a>
-                        <!-- USAR O SCRIPT JS PARA FETCH EVENTOS-->
-                    </div>
-                    <div class="cartao-tras">
-                        <p>Teatro Santa Isabel, Recife. Classificação: 14 anos.</p>
-                        <a href="evento.html" class="botao">Abrir evento</a>
-                    </div>
-                </div>
-            </div>
-            <div class="cartao">
-                <div class="cartao-giro">
-                    <div class="cartao-frente">
-                        <img src="assets/show2.JPG" alt="Show ao vivo">
-                        <h3>Show de Rock</h3>
-                        <p>15/01/2027</p>
-                        <a href="evento.html" class="botao">Ver detalhes</a>
-                    </div>
-                    <div class="cartao-tras">
-                        <p>Praça de Belo Horizonte. Classificação: 16 anos.</p>
-                        <a href="evento.html" class="botao">Abrir evento</a>
-                    </div>
-                </div>
-            </div>
+            <p class="carregando">Carregando eventos…</p>
         </div>
         <p id="retorno-eventos" style="display:none"></p>
     </main>
@@ -99,13 +71,13 @@
         <p><b>Tem mais perguntas? Por favor, preencher:</b></p>
         <div>
             <form id="form-ajuda">
-                <label for="nome">Pergunta:</label>
+                <label for="pergunta">Pergunta:</label>
                 <input type="text" id="pergunta" name="pergunta" required>
-                
+
                 <label for="email">E-mail:</label>
                 <input type="email" id="email" name="email" required>
-                
-                <button type="submit">Enviar</button>
+
+                <button type="submit" class="botao">Enviar</button>
                 <p id="retorno-ajuda" style="display:none"></p>
             </form>
         </div>

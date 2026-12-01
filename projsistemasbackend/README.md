@@ -54,24 +54,27 @@ Pré-requisitos: Python 3.10+ e um projeto no Supabase (gratuito).
 # 1. Entrar na pasta do projeto
 cd "C:\TI-3 MODULO NOITE\Projetao"
 
-# 2. Criar e ativar o ambiente virtual
+# 2. Criar e ativar o ambiente virtual(windows)
 python -m venv .venv
 .venv\Scripts\activate
+
+# Apenas ativar no WSL(Ubuntu) de casa:
+source .venv/bin/activate
+
 
 # 3. Instalar dependências
 pip install -r requirements.txt
 
 # 4. Criar as tabelas: abra o SQL Editor do Supabase e rode o arquivo
-#    projsistemasbackend/schema.sql (1 vez só)
+#    projsistemasbackend/schema.sql (já está lá no Supabase)
 
-# 5. Configurar o .env na raiz (veja .env.example):
-#    SUPABASE_URL=...  SUPABASE_KEY=...  QR_SECRET=...
+# 5. Configurar o .env na raiz (veja .env.example)
 
 # 6. Iniciar o backend Flask (serve a API + o frontend)
 python projsistemasbackend\api.py
 ```
 
-Abra http://127.0.0.1:5000 no navegador (não abra o HTML como arquivo).
+Abra http://127.0.0.1:5000 no navegador (não abra o HTML como arquivo)
 
 Demo offline das classes (sem banco): `cd projsistemasbackend` + `python main.py`.
 
@@ -83,23 +86,13 @@ Passo a passo para sair das listas em memória e persistir de verdade.
 
 **1. Criar o projeto:** em [supabase.com](https://supabase.com) → New Project → anote a senha do banco → aguarde provisionar.
 
-**2. Criar as tabelas:** o schema oficial mora em `projsistemasbackend/schema.sql` — abra o **SQL Editor**, cole o conteúdo dele e rode:
-
-```sql
--- Schema completo em projsistemasbackend/schema.sql (fonte oficial, não duplique aqui).
--- Tabelas: users (+perfil_enum), eventos, lotes (preco float8 em reais, +genero),
--- vendas (preco_total float8 congelado), comprovantes (valor_total float8), ingressos.
+**2. Criar as tabelas:** o schema oficial mora em `projsistemasbackend/schema.sql` — abra o **SQL Editor**, cole o conteúdo dele e rode
 ```
 
 **3. Segurança:** o backend acessa com a chave secreta (`SUPABASE_KEY`, só no servidor, **nunca** no frontend). Ative RLS nas tabelas se for expor via `anon key`.
 
-**4. Conectar o Python:** em Project Settings → API, copie a URL e a chave secreta para o `.env` (veja `.env.example`):
+**4. Conectar o Python:** em Project Settings → API, copie a URL e a chave secreta para o `.env` (veja `.env.example`)
 
-```bash
-SUPABASE_URL=https://<projeto>.supabase.co
-SUPABASE_KEY=<service_role-ou-secret>
-QR_SECRET=<segredo-aleatorio-p/ HMAC>
-```
 
 Dependências: `pip install -r requirements.txt` (Flask + cliente Supabase).
 

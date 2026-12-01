@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar evento - Flima</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body data-pagina="editarevento">
+
+    <header class="topo">
+        <div class="logo">
+            <img src="assets/logo.png" alt="Logo Flima">
+        </div>
+        <nav class="links">
+            <a href="index.html" class="botao">Início</a>
+            <a href="index.html#eventos" class="botao">Eventos</a>
+            <a href="conta.html" class="conta">Minha Conta</a>
+        </nav>
+    </header>
+
+    <div class="divisoria">
+        <span class="linha"></span>
+        <span class="icone">❖</span>
+        <span class="linha"></span>
+    </div>
+
+    <section class="secao">
+        <h2 class="titulo-secao">EDITAR EVENTO</h2>
+        <p id="aviso-editar" style="display:none"></p>
+        <div id="conteudo-editar">
+            <p id="retorno-edicao" style="display:none"></p>
+            <form class="formulario" id="form-edicao">
+                <label class="campo">Título:
+                    <input type="text" id="ed-titulo" required>
+                </label>
+                <label class="campo">Data e hora:
+                    <input type="datetime-local" id="ed-data" required>
+                </label>
+                <label class="campo">Local:
+                    <input type="text" id="ed-local">
+                </label>
+                <label class="campo">Descrição:
+                    <input type="text" id="ed-descricao">
+                </label>
+                <label class="campo">Idade mínima:
+                    <input type="number" id="ed-idade" min="0" value="0">
+                </label>
+                <label class="campo">Capacidade:
+                    <input type="number" id="ed-capacidade" min="1">
+                </label>
+                <label class="campo">Foto (link ou arquivo em assets/):
+                    <input type="text" id="ed-foto" placeholder="https://... ou assets/show2.JPG">
+                </label>
+                <button type="submit" class="botao">Salvar alterações</button>
+            </form>
+            <p><a href="meus-eventos.html" class="botao">Voltar aos meus eventos</a></p>
+        </div>
+    </section>
+
+    <section class="secao" id="secao-lotes-edicao" style="display:none">
+        <h2 class="titulo-secao">Lotes do evento</h2>
+        <p id="retorno-lotes" style="display:none"></p>
+        <table class="tabela-lotes">
+            <tr>
+                <th>Lote</th>
+                <th>Preço</th>
+                <th>Total</th>
+                <th>Disponíveis</th>
+                <th>Ativo</th>
+                <th></th>
+            </tr>
+            <tbody id="corpo-lotes-edicao"></tbody>
+        </table>
+        <h3 class="titulo-secao" id="titulo-form-lote">Adicionar lote</h3>
+        <form class="formulario" id="form-lote">
+            <input type="hidden" id="lote-id">
+            <label class="campo">Nome:
+                <input type="text" id="lote-nome" required>
+            </label>
+            <label class="campo">Quantidade total:
+                <input type="number" id="lote-qtd" min="1" required>
+            </label>
+            <label class="campo">Preço:
+                <input type="text" id="lote-preco" placeholder="80,00" required>
+            </label>
+            <label class="campo">Gênero:
+                <input type="text" id="lote-genero" placeholder="Pista">
+            </label>
+            <label class="campo" id="campo-lote-ativo" style="display:none">Ativo:
+                <input type="checkbox" id="lote-ativo" checked>
+            </label>
+            <button type="submit" class="botao">Salvar lote</button>
+            <button type="button" class="botao" id="botao-cancelar-lote" style="display:none">Cancelar edição</button>
+        </form>
+    </section>
+
+    <footer class="rodape">
+        <p>Flima Ingressos - projeto acadêmico (Flask + Supabase). Abra via http://127.0.0.1:5000</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

@@ -29,6 +29,7 @@ create table if not exists eventos (
   descricao text,
   data_evento timestamptz not null,
   local text,
+  foto_url text,                       -- link http(s) ou caminho em projfrontend/assets/
   idade_minima int not null default 0,
   capacidade_total int,
   created_at timestamptz default now()
@@ -91,6 +92,15 @@ create index if not exists idx_ingressos_qr on ingressos(qr_hash);  -- check-in 
 -- ADMIN é UMA pessoa só (seu login): o banco impede um segundo ADMIN
 create unique index if not exists users_single_admin on users (role)
   where (role = 'ADMIN');
+
+-- Dúvidas do formulário público (só o ADMIN lê, em duvidas.html)
+create table if not exists duvidas (
+  id uuid primary key default gen_random_uuid(),
+  pergunta text not null,
+  email text not null,
+  lida boolean not null default false,
+  created_at timestamptz default now()
+);
 
 -- Admin de exemplo (troque o hash! gere com):
 --   python -c "from werkzeug.security import generate_password_hash; print(generate_password_hash('sua-senha'))"

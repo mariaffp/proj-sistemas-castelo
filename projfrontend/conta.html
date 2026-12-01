@@ -40,14 +40,39 @@
         </form>
         <div id="area-logada" style="display:none">
             <p id="ola-usuario"></p>
+            <p><b>Acesso rápido:</b></p>
             <div id="botoes-perfil"></div>
             <p><button type="button" class="botao" id="botao-sair">Sair</button></p>
         </div>
         <p id="retorno-login" style="display:none"></p>
     </section>
 
+    <section class="secao" id="secao-cadastro">
+        <h2 class="titulo-secao">Criar conta</h2>
+        <form class="formulario" id="form-cadastro">
+            <label class="campo">Nome:
+                <input type="text" id="cad-nome" required>
+            </label>
+            <label class="campo">E-mail:
+                <input type="email" id="cad-email" required>
+            </label>
+            <label class="campo">CPF:
+                <input type="text" id="cad-cpf" required>
+            </label>
+            <label class="campo">Nascimento:
+                <input type="date" id="cad-nascimento" required>
+            </label>
+            <label class="campo">Senha (mínimo 8 caracteres):
+                <input type="password" id="cad-senha" required>
+            </label>
+            <button type="submit" class="botao">Criar conta</button>
+        </form>
+        <p id="retorno-cadastro" style="display:none"></p>
+    </section>
+
     <section class="secao">
         <h2 class="titulo-secao">Meu perfil</h2>
+        <p id="conta-info">Entre para ver seus dados.</p>
         <p id="perfil-conteudo">Busque seus ingressos pelo e-mail abaixo para ver os dados do titular.</p>
     </section>
 
@@ -63,20 +88,21 @@
         <div id="lista-ingressos"></div>
     </section>
 
-    <section class="secao" id="secao-vendedor" style="display:none">
-        <h2 class="titulo-secao">Vendas a aprovar</h2>
-        <p id="retorno-vendedor" style="display:none"></p>
-        <table class="tabela-lotes">
-            <tr>
-                <th>Evento</th>
-                <th>Lote</th>
-                <th>Qtd</th>
-                <th>Total</th>
-                <th>Comprador</th>
-                <th></th>
-            </tr>
-            <tbody id="corpo-vendas"></tbody>
-        </table>
+    <section class="secao" id="secao-senha" style="display:none">
+        <h2 class="titulo-secao">Trocar senha</h2>
+        <form class="formulario" id="form-trocar-senha">
+            <label class="campo">Senha atual:
+                <input type="password" id="senha-atual" required>
+            </label>
+            <label class="campo">Nova senha (mínimo 4 caracteres):
+                <input type="password" id="senha-nova" required>
+            </label>
+            <label class="campo">Confirmar nova senha:
+                <input type="password" id="senha-confirma" required>
+            </label>
+            <button type="submit" class="botao">Trocar senha</button>
+        </form>
+        <p id="retorno-senha" style="display:none"></p>
     </section>
 
     <footer class="rodape">

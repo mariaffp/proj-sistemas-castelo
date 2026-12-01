@@ -223,6 +223,26 @@ def listar_eventos():
     return jsonify(eventos)
 
 
+@app.route("/api/eventos/mine")
+@exigir_login("VENDEDOR")
+def meus_eventos():
+    try:
+        eventos = sb.table("eventos").select("*").execute().data or []
+        lotes = sb.table("lotes").select("*").execute().data or []
+    except Exception as exc:
+        return erro(f"falha ao consultar o banco: {exc}"[:300], 500)
+    por_evento: dict = {}
+    for lote in lotes:
+        por_evento.setdefault(lote["evento_id"], []).append(lote)
+    meus = []
+    for evento in eventos:
+        if not pode_gerenciar_evento(g.usuario, evento):
+            continue
+        evento["lotes"] = por_evento.get(evento["id"], [])
+        meus.append(evento)
+    return jsonify(meus)
+
+
 @app.route("/api/eventos", methods=["POST"])
 @exigir_login("VENDEDOR")
 def criar_evento():
@@ -258,6 +278,7 @@ def criar_evento():
             "descricao": str(body.get("descricao") or "").strip() or None,
             "data_evento": body["data_evento"],
             "local": str(body.get("local") or "").strip() or None,
+            "foto_url": str(body.get("foto_url") or "").strip() or None,
             "idade_minima": max(0, int(body.get("idade_minima", 0))),
             "capacidade_total": int(cap) if cap not in (None, "") else None,
         }
@@ -303,7 +324,7 @@ def editar_evento(evento_id):
             return erro("só o dono ou a equipe pode editar este evento", 403)
         mud = {}
         for campo in ("titulo", "descricao", "data_evento", "local",
-                      "idade_minima", "capacidade_total"):
+                      "foto_url", "idade_minima", "capacidade_total"):
             if campo in body:
                 mud[campo] = body[campo]
         desconhecidos = [c for c in body if c not in mud]
@@ -323,7 +344,7 @@ def editar_evento(evento_id):
         if "capacidade_total" in mud:
             cap = mud["capacidade_total"]
             mud["capacidade_total"] = int(cap) if cap not in (None, "") else None
-        for campo in ("descricao", "local"):
+        for campo in ("descricao", "local", "foto_url"):
             if campo in mud:
                 mud[campo] = str(mud[campo] or "").strip() or None
         if evento.get("produtor_id") is None:
@@ -338,6 +359,120 @@ def editar_evento(evento_id):
         return erro(str(exc))
     except Exception as exc:
         return erro(f"falha ao editar evento: {exc}"[:300], 500)
+
+
+@app.route("/api/eventos/<evento_id>/lotes", methods=["POST"])
+@exigir_login("VENDEDOR")
+def criar_lote(evento_id):
+    body = request.get_json(silent=True) or {}
+    try:
+        evento = primeira("eventos", "id", evento_id)
+        if evento is None:
+            return erro("evento não encontrado", 404)
+        if not pode_gerenciar_evento(g.usuario, evento):
+            return erro("só o dono ou a equipe pode mexer nos lotes deste evento", 403)
+        exigir(body, "nome", "quantidade", "preco")
+        nome = str(body["nome"]).strip()
+        if not nome:
+            raise ValueError("nome do lote não pode ficar vazio")
+        try:
+            qtd = int(body["quantidade"])
+        except (TypeError, ValueError):
+            raise ValueError("quantidade inválida")
+        if qtd <= 0:
+            raise ValueError("quantidade precisa ser maior que zero")
+        payload = {
+            "id": str(uuid.uuid4()),
+            "created_at": agora_iso(),
+            "evento_id": evento["id"],
+            "nome": nome,
+            "preco": validar_dinheiro(body["preco"]),
+            "quantidade_total": qtd,
+            "quantidade_disponivel": qtd,
+            "ativo": True,
+        }
+        genero = str(body.get("genero") or "").strip()
+        if genero:
+            payload["genero"] = genero
+        res = sb.table("lotes").insert(payload).execute()
+        if not res.data:
+            return erro("não foi possível criar o lote", 500)
+        return jsonify(res.data[0]), 201
+    except ValueError as exc:
+        return erro(str(exc))
+    except Exception as exc:
+        return erro(f"falha ao criar lote: {exc}"[:300], 500)
+
+
+@app.route("/api/lotes/<lote_id>", methods=["PUT"])
+@exigir_login("VENDEDOR")
+def editar_lote(lote_id):
+    body = request.get_json(silent=True) or {}
+    try:
+        lote = primeira("lotes", "id", lote_id)
+        if lote is None:
+            return erro("lote não encontrado", 404)
+        evento = primeira("eventos", "id", lote["evento_id"])
+        if evento is None or not pode_gerenciar_evento(g.usuario, evento):
+            return erro("só o dono ou a equipe pode mexer nos lotes deste evento", 403)
+        mud = {}
+        for campo in ("nome", "preco", "genero", "ativo", "quantidade_total"):
+            if campo in body:
+                mud[campo] = body[campo]
+        desconhecidos = [c for c in body if c not in mud]
+        if desconhecidos:
+            return erro("campos não editáveis: " + ", ".join(desconhecidos))
+        if "nome" in mud:
+            mud["nome"] = str(mud["nome"]).strip()
+            if not mud["nome"]:
+                raise ValueError("nome do lote não pode ficar vazio")
+        if "preco" in mud:
+            mud["preco"] = validar_dinheiro(mud["preco"])
+        if "genero" in mud:
+            mud["genero"] = str(mud["genero"] or "").strip() or None
+        if "ativo" in mud:
+            mud["ativo"] = bool(mud["ativo"])
+        if "quantidade_total" in mud:
+            try:
+                novo_total = int(mud["quantidade_total"])
+            except (TypeError, ValueError):
+                raise ValueError("quantidade_total inválida")
+            if novo_total <= 0:
+                raise ValueError("quantidade_total precisa ser maior que zero")
+            vendidos = (lote["quantidade_total"] or 0) - (lote["quantidade_disponivel"] or 0)
+            if novo_total < vendidos:
+                return erro(f"não dá para reduzir abaixo do já vendido ({vendidos})", 409)
+            mud["quantidade_total"] = novo_total
+            mud["quantidade_disponivel"] = novo_total - vendidos
+        if not mud:
+            return erro("nada para atualizar", 400)
+        res = sb.table("lotes").update(mud).eq("id", lote["id"]).execute()
+        if not res.data:
+            return erro("não foi possível atualizar o lote", 500)
+        return jsonify(res.data[0])
+    except ValueError as exc:
+        return erro(str(exc))
+    except Exception as exc:
+        return erro(f"falha ao editar lote: {exc}"[:300], 500)
+
+
+@app.route("/api/lotes/<lote_id>", methods=["DELETE"])
+@exigir_login("VENDEDOR")
+def remover_lote(lote_id):
+    try:
+        lote = primeira("lotes", "id", lote_id)
+        if lote is None:
+            return erro("lote não encontrado", 404)
+        evento = primeira("eventos", "id", lote["evento_id"])
+        if evento is None or not pode_gerenciar_evento(g.usuario, evento):
+            return erro("só o dono ou a equipe pode mexer nos lotes deste evento", 403)
+        vendas = sb.table("vendas").select("id").eq("lote_id", lote["id"]).limit(1).execute()
+        if vendas.data:
+            return erro("este lote já tem vendas e não pode ser removido (desative-o)", 409)
+        sb.table("lotes").delete().eq("id", lote["id"]).execute()
+        return jsonify({"ok": True})
+    except Exception as exc:
+        return erro(f"falha ao remover lote: {exc}"[:300], 500)
 
 
 @app.route("/api/vendas", methods=["POST"])
@@ -569,6 +704,33 @@ def meus_ingressos():
         return erro(f"falha ao consultar ingressos: {exc}"[:300], 500)
 
 
+@app.route("/api/duvidas", methods=["POST"])
+def criar_duvida():
+    body = request.get_json(silent=True) or {}
+    try:
+        exigir(body, "pergunta", "email")
+        pergunta = str(body["pergunta"]).strip()
+        email = body["email"].strip().lower()
+        if not pergunta:
+            raise ValueError("escreva sua dúvida")
+        if not email_valido(email):
+            raise ValueError("e-mail inválido")
+        res = sb.table("duvidas").insert({
+            "id": str(uuid.uuid4()),
+            "created_at": agora_iso(),
+            "pergunta": pergunta,
+            "email": email,
+            "lida": False,
+        }).execute()
+        if not res.data:
+            return erro("não foi possível enviar sua dúvida", 500)
+        return jsonify({"ok": True}), 201
+    except ValueError as exc:
+        return erro(str(exc))
+    except Exception as exc:
+        return erro(f"falha ao enviar dúvida: {exc}"[:300], 500)
+
+
 @app.route("/api/checkin", methods=["POST"])
 @exigir_login("VALIDADOR")
 def checkin():
@@ -609,6 +771,85 @@ def login():
         return erro(str(exc))
     except Exception as exc:
         return erro(f"falha no login: {exc}"[:300], 500)
+
+
+@app.route("/api/auth/senha", methods=["POST"])
+@exigir_login()
+def trocar_senha():
+    body = request.get_json(silent=True) or {}
+    try:
+        exigir(body, "senha_atual", "senha_nova")
+        if len(body["senha_nova"]) < 4:
+            raise ValueError("a nova senha precisa de ao menos 4 caracteres")
+        if not check_password_hash(g.usuario["senha_hash"], body["senha_atual"]):
+            return erro("senha atual incorreta", 401)
+        res = sb.table("users").update(
+            {"senha_hash": generate_password_hash(body["senha_nova"])}
+        ).eq("id", g.usuario["id"]).execute()
+        if not res.data:
+            return erro("não foi possível trocar a senha", 500)
+        return jsonify({"ok": True})
+    except ValueError as exc:
+        return erro(str(exc))
+    except Exception as exc:
+        return erro(f"falha ao trocar senha: {exc}"[:300], 500)
+
+
+@app.route("/api/auth/cadastro", methods=["POST"])
+def cadastro_comprador():
+    body = request.get_json(silent=True) or {}
+    try:
+        exigir(body, "nome", "email", "cpf", "data_nascimento", "senha")
+        nome = str(body["nome"]).strip()
+        email = body["email"].strip().lower()
+        cpf = body["cpf"].strip()
+        if not nome:
+            raise ValueError("informe seu nome")
+        if not email_valido(email):
+            raise ValueError("e-mail inválido")
+        if len(body["senha"]) < 8:
+            raise ValueError("a senha precisa de ao menos 8 caracteres")
+        try:
+            nasc = date.fromisoformat(body["data_nascimento"])
+        except (TypeError, ValueError):
+            raise ValueError("data_nascimento inválida (use AAAA-MM-DD)")
+        if nasc > date.today():
+            raise ValueError("data de nascimento no futuro")
+        if primeira("users", "email", email) is not None:
+            return erro("este e-mail já tem cadastro", 409)
+        if primeira("users", "cpf", cpf) is not None:
+            return erro("este CPF já tem cadastro", 409)
+        res = sb.table("users").insert({
+            "id": str(uuid.uuid4()),
+            "created_at": agora_iso(),
+            "nome": nome,
+            "email": email,
+            "cpf": cpf,
+            "senha_hash": generate_password_hash(body["senha"]),
+            "role": "COMPRADOR",
+            "perfil_enum": "COMPRADOR",
+            "ativo": True,
+            "data_nascimento": body["data_nascimento"],
+        }).execute()
+        if not res.data:
+            return erro("não foi possível criar sua conta", 500)
+        user = res.data[0]
+        return jsonify({"token": gerar_token(user), "id": user["id"],
+                        "nome": user["nome"], "email": user["email"],
+                        "role": user["role"]}), 201
+    except ValueError as exc:
+        return erro(str(exc))
+    except Exception as exc:
+        msg = str(exc).lower()
+        if "duplicate" in msg or "unique" in msg:
+            return erro("e-mail ou CPF já cadastrado", 409)
+        return erro(f"falha no cadastro: {exc}"[:300], 500)
+
+
+@app.route("/api/auth/eu")
+@exigir_login()
+def meu_perfil():
+    return jsonify(publico(g.usuario))
 
 
 @app.route("/api/admin/usuarios", methods=["POST"])
@@ -668,6 +909,38 @@ def admin_criar_usuario():
         if "duplicate" in msg or "unique" in msg:
             return erro("e-mail, CPF ou código já cadastrado", 409)
         return erro(f"falha ao criar usuário: {exc}"[:300], 500)
+
+
+@app.route("/api/admin/duvidas")
+@exigir_login("ADMIN")
+def admin_listar_duvidas():
+    try:
+        q = sb.table("duvidas").select("*").order("created_at", desc=True)
+        return jsonify(q.execute().data or [])
+    except Exception as exc:
+        return erro(f"falha ao listar dúvidas: {exc}"[:300], 500)
+
+
+@app.route("/api/admin/duvidas/<did>", methods=["PATCH"])
+@exigir_login("ADMIN")
+def admin_marcar_duvida(did):
+    body = request.get_json(silent=True) or {}
+    try:
+        if "lida" not in body:
+            raise ValueError("informe lida (true/false)")
+        alvo = primeira("duvidas", "id", did)
+        if alvo is None:
+            return erro("mensagem não encontrada", 404)
+        res = sb.table("duvidas").update(
+            {"lida": bool(body["lida"])}
+        ).eq("id", alvo["id"]).execute()
+        if not res.data:
+            return erro("não foi possível atualizar", 500)
+        return jsonify(res.data[0])
+    except ValueError as exc:
+        return erro(str(exc))
+    except Exception as exc:
+        return erro(f"falha ao atualizar dúvida: {exc}"[:300], 500)
 
 
 @app.route("/api/admin/usuarios")

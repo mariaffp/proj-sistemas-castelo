@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastrar evento - Flima</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body data-pagina="criarevento">
+
+    <header class="topo">
+        <div class="logo">
+            <img src="assets/logo.png" alt="Logo Flima">
+        </div>
+        <nav class="links">
+            <a href="index.html" class="botao">Início</a>
+            <a href="index.html#eventos" class="botao">Eventos</a>
+            <a href="conta.html" class="conta">Minha Conta</a>
+        </nav>
+    </header>
+
+    <div class="divisoria">
+        <span class="linha"></span>
+        <span class="icone">❖</span>
+        <span class="linha"></span>
+    </div>
+
+    <section class="secao">
+        <h2 class="titulo-secao">CADASTRAR EVENTO</h2>
+        <p id="aviso-criar" style="display:none"></p>
+        <div id="conteudo-criar">
+            <p id="retorno-eventos-vendedor" style="display:none"></p>
+            <form class="formulario" id="form-evento">
+                <label class="campo">Título:
+                    <input type="text" id="evento-titulo" required>
+                </label>
+                <label class="campo">Data e hora:
+                    <input type="datetime-local" id="evento-data" required>
+                </label>
+                <label class="campo">Local:
+                    <input type="text" id="evento-local">
+                </label>
+                <label class="campo">Descrição:
+                    <input type="text" id="evento-descricao">
+                </label>
+                <label class="campo">Idade mínima:
+                    <input type="number" id="evento-idade" min="0" value="0">
+                </label>
+                <label class="campo">Capacidade:
+                    <input type="number" id="evento-capacidade" min="1">
+                </label>
+                <label class="campo">Foto (link ou arquivo em assets/):
+                    <input type="text" id="evento-foto" placeholder="https://... ou assets/show2.JPG">
+                </label>
+                <div id="bloco-lotes">
+                    <p><b>Lotes</b> (nome, quantidade, preço e gênero)</p>
+                    <div id="lista-lotes-form"></div>
+                    <p><button type="button" class="botao" id="botao-lote">Adicionar lote</button></p>
+                </div>
+                <button type="submit" class="botao">Cadastrar evento</button>
+            </form>
+            <p><a href="meus-eventos.html" class="botao">Voltar aos meus eventos</a></p>
+        </div>
+    </section>
+
+    <footer class="rodape">
+        <p>Flima Ingressos - projeto acadêmico (Flask + Supabase). Abra via http://127.0.0.1:5000</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
