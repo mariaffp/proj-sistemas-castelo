@@ -51,10 +51,10 @@
         </aside>
 
         <div class="lista-eventos" id="lista-eventos">
-            <p class="carregando">Carregando eventos…</p>
+            <!-- <p class="carregando">Carregando eventos…</p> -->
         </div>
-        <p id="retorno-eventos" style="display:none"></p>
     </main>
+    <p id="retorno-eventos" style="display:none"></p>
 
     <div class="barra-pontilhada"></div>
 
@@ -70,13 +70,13 @@
         <p><b>Perdi meu QR Code?</b> Vá em <a href="conta.html">Minha Conta</a> para ver seu perfil e ingressos.</p>
         <p><b>Tem mais perguntas? Por favor, preencher:</b></p>
         <div>
-            <form id="form-ajuda">
-                <label for="pergunta">Pergunta:</label>
-                <input type="text" id="pergunta" name="pergunta" required>
-
-                <label for="email">E-mail:</label>
-                <input type="email" id="email" name="email" required>
-
+            <form id="form-ajuda" class="formulario">
+                <label class="campo">Pergunta:
+                    <input type="text" id="pergunta" name="pergunta" required>
+                </label>
+                <label class="campo">E-mail:
+                    <input type="email" id="email" name="email" required>
+                </label>
                 <button type="submit" class="botao">Enviar</button>
                 <p id="retorno-ajuda" style="display:none"></p>
             </form>

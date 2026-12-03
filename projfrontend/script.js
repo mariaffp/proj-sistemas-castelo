@@ -1,3 +1,5 @@
+// Pela minha negação, falta de habilidade e paciência, no JAVASCRIPT eu não consegui fazer nada sem IA, sendo transparente.
+
 function guardarSessao(token, perfil) {
     sessionStorage.setItem("flima_token", token);
     sessionStorage.setItem("flima_perfil", JSON.stringify(perfil));
@@ -408,10 +410,12 @@ async function carregarVendas() {
 var MEUS_EVENTOS = [];
 
 function linhaLoteHtml() {
-    return '<p class="campo">Lote: <input type="text" name="lote-nome" placeholder="Nome"> ' +
-        'Qtd: <input type="number" name="lote-qtd" min="1" placeholder="Qtd"> ' +
-        'Preco: <input type="text" name="lote-preco" placeholder="80.00"> ' +
-        'Genero: <input type="text" name="lote-genero" placeholder="Pista"></p>';
+    return '<div class="linha-lote">' +
+        '<label class="campo">Lote: <input type="text" name="lote-nome" placeholder="Nome"></label>' +
+        '<label class="campo">Qtd: <input type="number" name="lote-qtd" min="1" placeholder="Qtd"></label>' +
+        '<label class="campo">Preco: <input type="text" name="lote-preco" placeholder="80.00"></label>' +
+        '<label class="campo">Genero: <input type="text" name="lote-genero" placeholder="Pista"></label>' +
+        "</div>";
 }
 
 function paraDataLocal(iso) {
@@ -437,7 +441,7 @@ function normalizarPreco(texto) {
 }
 
 function lerLotesForm() {
-    const linhas = document.querySelectorAll("#lista-lotes-form .campo");
+    const linhas = document.querySelectorAll("#lista-lotes-form .linha-lote");
     const lotes = [];
     linhas.forEach(function (linha) {
         const nome = linha.querySelector('[name="lote-nome"]').value.trim();

@@ -410,7 +410,6 @@ body {
     }
 }
 
-/* Botoes: transicao suave, hover vinho, foco visivel e desabilitado */
 .botao {
     transition: color 0.2s, border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
 }
@@ -463,7 +462,6 @@ button.botao {
     outline-offset: 2px;
 }
 
-/* Rotulo lateral: informativo, sem aparencia de botao */
 .botao-lateral {
     background: none;
     border: none;
@@ -474,7 +472,7 @@ button.botao {
     padding: 0;
 }
 
-/* Mensagens do sistema: texto simples, sem caixa */
+/* Mensagens do sistema */
 .retorno-ok,
 .retorno-erro {
     font-size: 0.95em;
@@ -497,7 +495,6 @@ button.botao {
     color: #ffd9e2;
 }
 
-/* Estado de carregamento discreto */
 .carregando {
     color: #333;
     font-style: italic;
@@ -505,4 +502,45 @@ button.botao {
 
 .secao .carregando {
     color: #ffffff;
+}
+
+.tabela-lotes td .botao {
+    display: inline-block;
+    margin: 4px;
+}
+
+.formulario .botao + .botao {
+    margin-left: 8px;
+}
+
+
+.formulario .botao[type="submit"] {
+    margin-top: 8px;
+}
+
+#conteudo-admin .formulario {
+    margin-top: 10px;
+    margin-bottom: 24px;
+}
+
+#conteudo-admin > .campo {
+    max-width: 400px;
+    margin: 0 auto 10px;
+}
+
+.linha-lote {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.linha-lote .campo {
+    flex: 1 1 120px;
+    margin-bottom: 0;
+}
+
+.qr {
+    overflow-wrap: break-word;
+    word-break: break-all;
 }
